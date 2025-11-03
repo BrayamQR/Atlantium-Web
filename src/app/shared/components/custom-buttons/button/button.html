@@ -1,0 +1,39 @@
+<div class="relative inline-block w-full group">
+  <button
+    #button
+    [type]="Type"
+    class="focus:ring-0 outline-none focus:ring-neutral-400 transition-all duration-300 ease-linear rounded px-4 py-2 text-sm disabled:opacity-50 disabled:shadow-none disabled:pointer-events-none focus:opacity-[0.85] focus:shadow-none active:opacity-[0.85] active:shadow-none select-none cursor-pointer flex whitespace-nowrap items-center justify-center w-full shadow-lg shadow-neutral-900/20"
+    [ngClass]="[
+      btnClass || '',
+      bgColor ? bgColor : bgDefault ? 'bg-neutral-100 dark:bg-neutral-800' : '',
+      hoverColor ? hoverColor : hoverDefault ? 'hover:bg-neutral-200 dark:hover:bg-neutral-700' : ''
+    ]"
+    [disabled]="disabled"
+    (click)="onClick()"
+    [aria-label]="Tooltip"
+  >
+    @if(Icon){
+    <i class="bi mr-3" [ngClass]="[Icon || '']"></i>
+    } @if(Image){
+    <img [src]="Image" alt="icon" class="w-5 h-5 mr-3" />
+    }
+    <p>{{ Label }}</p>
+  </button>
+  @if(showTitle && Tooltip && tooltipX !== null && tooltipY !== null){
+  <span
+    class="bg-neutral-800 text-white px-3 py-1.5 rounded-md text-sm whitespace-nowrap shadow-lg transition-all duration-300 pointer-events-none z-50"
+    [ngStyle]="{
+      position: 'fixed',
+      left: tooltipX + 'px',
+      top: tooltipY + 'px',
+      opacity: tooltipVisible ? 1 : 0,
+      transform: tooltipVisible ? 'scale(1) translateX(-50%)' : 'scale(0.95) translateX(-50%)'
+    }"
+  >
+    {{ Tooltip }}
+    <span
+      class="absolute top-full left-1/2 -translate-x-1/2 border-6 border-transparent border-t-neutral-800 drop-shadow-sm"
+    ></span>
+  </span>
+  }
+</div>

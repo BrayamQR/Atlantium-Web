@@ -1,0 +1,30 @@
+<div
+  class="relative w-full group inline-flex items-center justify-center"
+  [ngClass]="[Class || '']"
+>
+  <div class="relative flex cursor-pointer rounded-full">
+    <input
+      [id]="name"
+      [name]="name"
+      (change)="onCheckBoxChange($event)"
+      type="checkbox"
+      class="before:content[''] peer relative h-5 w-5 cursor-pointer appearance-none rounded-md border border-gray-500 dark:border-gray-400 transition-all ease-linear duration-300 before:absolute before:top-2/4 before:left-2/4 before:block before:h-12 before:w-12 before:-translate-y-2/4 before:-translate-x-2/4 before:rounded-full before:border-gray-600 dark:before:border-gray-400 before:opacity-0 before:transition-opacity checked:border-blue-500 checked:bg-blue-500 checked:before:bg-blue-500 hover:before:opacity-10"
+      [checked]="checked"
+      [disabled]="disabled"
+    />
+    <label
+      class="pointer-events-none absolute top-2/4 left-2/4 -translate-y-2/4 -translate-x-2/4 text-white opacity-0 transition-opacity peer-checked:opacity-100"
+      [for]="name"
+    >
+      <i class="bi-check-lg"></i>
+    </label>
+  </div>
+  @if(label){
+
+  <label
+    class="text-sm text-gray-500 dark:text-gray-400 ml-2 cursor-pointer select-none"
+    [for]="name"
+    >{{ label }}</label
+  >
+  }
+</div>

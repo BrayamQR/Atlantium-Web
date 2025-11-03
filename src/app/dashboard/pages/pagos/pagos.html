@@ -1,0 +1,331 @@
+<div class="lg:flex block gap-5 justify-between items-center text-center mb-5">
+  <div class="text-start">
+    <app-page-title Title="Pagos" Class="mb-3" />
+  </div>
+</div>
+
+<div
+  class="w-full bg-white dark:bg-neutral-900 p-7 rounded-lg border dark:border-neutral-700 border-neutral-300"
+>
+  <div
+    class="w-full mb-10 lg:flex-row flex flex-col gap-x-5 items-center lg:justify-between justify-start gap-5"
+  >
+    <h3 class="text-lg font-semibold text-start">Historial de pagos</h3>
+    <div class="flex flex-col lg:flex-row gap-5 lg:w-[80%] w-full items-center">
+      <div class="w-full">
+        <app-custom-text-field
+          label="Buscar tramite..."
+          name="searchtext"
+          Icon="bi bi-search"
+          [ActionClear]="true"
+          (TextValue)="onFilterTextChange($event)"
+          #TextFieldSearchText
+        />
+      </div>
+      <div class="lg:w-[50%] w-full">
+        <app-custom-select
+          label="Estado"
+          name="searchSelect"
+          [options]="lstEstados"
+          (valueChanged)="onEstadoChange($event)"
+          #SelectEstados
+        />
+      </div>
+      <app-button
+        Label="Quitar filtros"
+        Icon="bi bi-funnel"
+        class="w-full lg:w-auto"
+        [bgDefault]="true"
+        [hoverDefault]="true"
+        (Action)="onCleanFilters()"
+      />
+    </div>
+  </div>
+  @for (item of (lstTramitesByPago | pago: FilterText : filtroEstado).filteredData| paginate:
+  {itemsPerPage: itemsPerPage, currentPage: CurrentPage}; track $index) {
+  <div
+    class="w-full border border-neutral-300 dark:border-neutral-700 hover:border-blue-300 rounded-lg p-5 duration-300 cursor-pointer mb-4"
+    animate.enter="zoom-in-fade"
+  >
+    <div class="flex justify-between lg:flex-row flex-col mb-5 gap-2">
+      <div>
+        <div class="flex items-center mb-2">
+          <i class="bi bi-file-earmark-text text-blue-400 mr-2"></i>
+          <h3 class="text-lg font-bold">
+            {{ item.tipoTramite }}
+          </h3>
+        </div>
+        <h6 class="text-neutral-500 text-sm">{{ item.descTramite }}</h6>
+      </div>
+      <div class="w-auto">
+        <p
+          class="py-1 px-3 text-xs text-white font-semibold rounded-md w-fit"
+          [ngClass]="{
+            ' bg-sky-700 dark:bg-sky-600': item.pago.estadoPago.idEstadoPago == 1,
+            'bg-green-700 dark:bg-green-600': item.pago.estadoPago.idEstadoPago == 2,
+            'bg-red-700 dark:bg-red-600': item.pago.estadoPago.idEstadoPago == 3,
+            'bg-amber-700 dark:bg-amber-600': item.pago.estadoPago.idEstadoPago == 4,
+          }"
+        >
+          {{ item.pago.estadoPago.nomEstadoPago }}
+        </p>
+      </div>
+    </div>
+    <app-divider Class="mb-2" />
+    <div class="w-full grid lg:grid-cols-3 grid-cols-1 gap-3 text-sm mb-2">
+      <div>
+        <span class="text-neutral-600 dark:text-neutral-400 text-xs">Solicitante</span>
+        <p class="">
+          @if(item.usuario.personaNatural){
+          {{
+            item.usuario.personaNatural.nomPersona + ' ' + item.usuario.personaNatural.apePersona
+          }}
+
+          } @else if(item.usuario.personaJuridica){
+          {{ item.usuario.personaJuridica.razonSocial }}
+          }
+        </p>
+      </div>
+      <div>
+        <span class="text-neutral-600 dark:text-neutral-400 text-xs">Fecha de pago</span>
+        <p class="font-semibold text-neutral-700 dark:text-neutral-300 text-sm">
+          @if(item.pago.fechaPago){
+          {{ item.pago.fechaPago | date : 'dd/MM/yyyy' }}
+          } @else{
+          {{ 'Falta realizar el pago' }}
+          }
+        </p>
+      </div>
+      <div>
+        <span class="text-neutral-600 dark:text-neutral-400 text-xs">Medio de pago</span>
+        <p class="font-semibold text-neutral-700 dark:text-neutral-300 text-sm">
+          @if(item.pago.fechaPago){
+          {{ item.pago.fechaPago | date : 'dd/MM/yyyy' }}
+          } @else{
+          {{ 'Falta realizar el pago' }}
+          }
+        </p>
+      </div>
+    </div>
+    <app-divider Class="mb-5" />
+    <div class="flex gap-5 flex-col lg:flex-row">
+      <app-button
+        Label="Ver detalles"
+        Icon="bi bi-eye"
+        btnClass="border border-blue-500 hover:bg-blue-700 hover:text-white shadow-none"
+        (Action)="openModal(item.idTramite)"
+      />
+      <div class="flex gap-5 flex-col lg:flex-row">
+        <app-button
+          Label="Realizar pago"
+          Icon="bi bi-credit-card"
+          btnClass="border border-green-500 hover:bg-green-700 hover:text-white shadow-none"
+          (Action)="openModalRealizarPago(item.idTramite)"
+        />
+      </div>
+    </div>
+  </div>
+  }@if((lstTramitesByPago | pago: FilterText : filtroEstado).count ==0){
+  <div
+    class="w-full border border-neutral-700 hover:border-blue-300 rounded-lg p-5 duration-300 cursor-pointer mb-4"
+  >
+    <p class="text-center font-bold dark:text-neutral-400">No se encontraros datos</p>
+  </div>
+  }
+</div>
+<app-dialog-modal TitleModal="Detalles del pago" Size="max-w-xl" #DialogModalInfoPago>
+  @if(pago){
+  <div class="flex flex-col gap-5 mb-5">
+    <h5 class="font-bold text-xl">Información del trámite</h5>
+    <div class="grid grid-cols-2 gap-3">
+      <div class="flex flex-col">
+        <span class="text-sm dark:text-neutral-400 text-neutral-600">Tramite</span>
+        <span class="text-md">{{ pago.tipoTramite }}</span>
+      </div>
+      <div class="flex flex-col">
+        <span class="text-sm dark:text-neutral-400 text-neutral-600">Fecha de emision</span>
+        <span class="text-md">{{ pago.fechaEmision | date : 'dd/MM/yyyy' }}</span>
+      </div>
+      <div class="flex flex-col lg:col-span-2">
+        <span class="text-sm dark:text-neutral-400 text-neutral-600">Descripción</span>
+        <span class="text-md">{{ pago.descTramite }}</span>
+      </div>
+      <div class="flex flex-col">
+        <span class="text-sm dark:text-neutral-400 text-neutral-600">Fecha limite</span>
+        <span class="text-md">{{ pago.fechaLimite | date : 'dd/MM/yyyy' }}</span>
+      </div>
+      <div class="flex flex-col">
+        <span class="text-sm dark:text-neutral-400 text-neutral-600">Etapa del tramite</span>
+        <span
+          class="py-1 px-3 text-xs text-white font-semibold rounded-md w-fit"
+          [ngClass]="{
+            'bg-amber-700 dark:bg-amber-600': pago.etapa.idEtapa == 1,
+            'bg-sky-700 dark:bg-sky-600': pago.etapa.idEtapa == 2,
+            'bg-indigo-700 dark:bg-indigo-600': pago.etapa.idEtapa == 3,
+            'bg-green-700 dark:bg-green-600': pago.etapa.idEtapa == 4,
+            'bg-blue-700 dark:bg-blue-600': pago.etapa.idEtapa == 5,
+            'bg-emerald-700 dark:bg-emerald-600': pago.etapa.idEtapa == 6,
+          }"
+        >
+          {{ pago.etapa.descEtapa }}
+        </span>
+      </div>
+    </div>
+  </div>
+  <div class="flex flex-col gap-5 mb-5">
+    <h5 class="font-bold text-xl">Información del pago</h5>
+    <div class="grid grid-cols-2 gap-3">
+      <div class="flex flex-col">
+        <span class="text-sm dark:text-neutral-400 text-neutral-600">Estado del pago</span>
+        <span
+          class="py-1 px-3 text-xs text-white font-semibold rounded-md w-fit"
+          [ngClass]="{
+            ' bg-sky-700 dark:bg-sky-600': pago.pago.estadoPago.idEstadoPago == 1,
+            'bg-green-700 dark:bg-green-600': pago.pago.estadoPago.idEstadoPago == 2,
+            'bg-red-700 dark:bg-red-600': pago.pago.estadoPago.idEstadoPago == 3,
+            'bg-amber-700 dark:bg-amber-600': pago.pago.estadoPago.idEstadoPago == 4,
+          }"
+        >
+          {{ pago.pago.estadoPago.nomEstadoPago }}
+        </span>
+      </div>
+      <div class="flex flex-col">
+        <span class="text-sm dark:text-neutral-400 text-neutral-600">Concepto</span>
+        <span>
+          {{ pago.pago.descPago }}
+        </span>
+      </div>
+      <div class="flex flex-col col-span-2">
+        <span class="text-sm dark:text-neutral-400 text-neutral-600">Monto</span>
+        <span class="text-xl font-bold text-blue-700 dark:text-blue-400"
+          >S/. {{ pago.pago.montoPago | number : '1.2-2' }}</span
+        >
+      </div>
+      <div class="flex flex-col col-span-2">
+        <span class="text-sm dark:text-neutral-400 text-neutral-600">Solicitante</span>
+        <span class="text-md">
+          @if(pago.usuario.personaNatural){
+          {{
+            pago.usuario.personaNatural.nomPersona + ' ' + pago.usuario.personaNatural.apePersona
+          }}
+
+          } @else if(pago.usuario.personaJuridica){
+          {{ pago.usuario.personaJuridica.razonSocial }}
+          }
+        </span>
+      </div>
+      @if(pago.pago.fechaPago){
+      <div class="flex flex-col col-span-2">
+        <span class="text-sm dark:text-neutral-400 text-neutral-600">Fecha de pago</span>
+        <span class="text-md">
+          {{ pago.pago.fechaPago | date : 'dd/MM/yyyy' }}
+        </span>
+      </div>
+      }
+    </div>
+  </div>
+  }
+
+  <div class="flex items-center justify-end w-full mt-5 gap-3 z-0">
+    <app-button Label="Cerrar" (Action)="closeModal()" [bgDefault]="true" [hoverDefault]="true" />
+  </div>
+</app-dialog-modal>
+<app-dialog-modal TitleModal="Realizar pago" Size="max-w-xl" #DialogModalRealizarPago>
+  @if(pago){
+  <div class="flex flex-col gap-5">
+    <div class="flex flex-col border border-neutral-700 p-5 rounded-xl">
+      <div class="flex flex-col gap-2">
+        <h5 class="font-bold text-xl">Información del Tramite</h5>
+        <div class="flex flex-col">
+          <span class="text-sm dark:text-neutral-400 text-neutral-600">Tramite</span>
+          <span>{{ pago.tipoTramite }}</span>
+        </div>
+        <div class="flex flex-col">
+          <span class="text-sm dark:text-neutral-400 text-neutral-600">Descripción</span>
+          <span>{{ pago.descTramite }}</span>
+        </div>
+        <app-divider class="mb-2" />
+        <div class="flex gap-2">
+          <span class="text-md dark:text-neutral-400 text-neutral-600">Fecha de emision:</span>
+          <span>{{ pago.fechaEmision | date : 'dd/MM/yyyy' }}</span>
+        </div>
+        <div class="flex gap-2">
+          <span class="text-md dark:text-neutral-400 text-neutral-600">Fecha limite:</span>
+          <span>{{ pago.fechaLimite | date : 'dd/MM/yyyy' }}</span>
+        </div>
+        <div class="flex gap-2">
+          <span class="text-md dark:text-neutral-400 text-neutral-600">Solicitante:</span>
+          <span
+            >@if(pago.usuario.personaNatural){
+            {{
+              pago.usuario.personaNatural.nomPersona + ' ' + pago.usuario.personaNatural.apePersona
+            }}
+
+            } @else if(pago.usuario.personaJuridica){
+            {{ pago.usuario.personaJuridica.razonSocial }}
+            }</span
+          >
+        </div>
+        <app-divider class="mb-2" />
+        <div class="flex flex-col">
+          <span class="text-sm dark:text-neutral-400 text-neutral-600">Etapa del tramite</span>
+          <span
+            class="py-1 px-3 text-xs text-white font-semibold rounded-md w-fit"
+            [ngClass]="{
+            'bg-amber-700 dark:bg-amber-600': pago.etapa.idEtapa == 1,
+            'bg-sky-700 dark:bg-sky-600': pago.etapa.idEtapa == 2,
+            'bg-indigo-700 dark:bg-indigo-600': pago.etapa.idEtapa == 3,
+            'bg-green-700 dark:bg-green-600': pago.etapa.idEtapa == 4,
+            'bg-blue-700 dark:bg-blue-600': pago.etapa.idEtapa == 5,
+            'bg-emerald-700 dark:bg-emerald-600': pago.etapa.idEtapa == 6,
+          }"
+          >
+            {{ pago.etapa.descEtapa }}
+          </span>
+        </div>
+      </div>
+    </div>
+    <div class="flex flex-col border border-blue-700 p-5 rounded-xl">
+      <div class="flex flex-col gap-2">
+        <h5 class="font-bold text-xl">Resumen del pago</h5>
+        <div class="flex flex-col">
+          <span class="text-sm dark:text-neutral-400 text-neutral-600">Concepto</span>
+          <span>{{ pago.pago.descPago }}</span>
+        </div>
+        <app-divider />
+        <div class="flex justify-between">
+          <span class="text-md dark:text-neutral-400 text-neutral-600">Subtotal:</span>
+          <span>S/. {{ pago.pago.montoPago | number : '1.2-2' }}</span>
+        </div>
+        <div class="flex justify-between">
+          <span class="text-md dark:text-neutral-400 text-neutral-600">Comisión:</span>
+          <span>S/. {{ comision | number : '1.2-2' }}</span>
+        </div>
+        <app-divider />
+        <div class="flex justify-between">
+          <span class="text-xl font-bold">Total a pagar:</span>
+          <span class="text-xl font-bold text-blue-700 dark:text-blue-400"
+            >S/. {{ pago.pago.montoPago + comision | number : '1.2-2' }}</span
+          >
+        </div>
+      </div>
+    </div>
+    <div class="flex items-center justify-end w-full mt-5 gap-3 z-0">
+      <app-button
+        Label="Cerrar"
+        (Action)="closeModalRealizarPago()"
+        [bgDefault]="true"
+        [hoverDefault]="true"
+      />
+      <app-button
+        Label="Realizar pago"
+        Icon="bi bi-credit-card"
+        bgColor="bg-green-600 "
+        hoverColor="hover:bg-green-700"
+        btnClass=" text-white"
+        (Action)="initMercadoPago()"
+      />
+    </div>
+  </div>
+  }
+</app-dialog-modal>

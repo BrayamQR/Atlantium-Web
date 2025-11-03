@@ -1,0 +1,86 @@
+<div class="lg:flex block gap-5 justify-between items-center text-center mb-5">
+  <div class="text-start">
+    <app-page-title Title="Administración" Class="mb-3" />
+  </div>
+</div>
+
+<div class="flex w-full dark:bg-neutral-900 bg-white rounded-lg mb-5 p-0.5">
+  <button
+    (click)="selectTab('usuarios')"
+    [ngClass]="[
+      selectedTab === 'usuarios'
+        ? 'bg-neutral-300  dark:bg-neutral-950 '
+        : 'dark:hover:bg-neutral-800 hover:bg-neutral-100 '
+    ]"
+    class="flex-1 flex items-center justify-center px-2 py-1 font-semibold rounded-lg duration-300 ease-linear cursor-pointer"
+  >
+    <i
+      [ngClass]="[
+        selectedTab === 'usuarios'
+          ? 'bi bi-people-fill bg-blue-700 text-white'
+          : 'bi bi-people bg-neutral-200 dark:bg-neutral-700'
+      ]"
+      class="w-7 h-7 leading-7 rounded-full text-center"
+    ></i>
+    <p class="ml-2 lg:flex hidden">Usuarios</p>
+  </button>
+
+  <button
+    (click)="selectTab('perfiles')"
+    [ngClass]="[
+      selectedTab === 'perfiles'
+        ? 'bg-neutral-300  dark:bg-neutral-950 '
+        : 'dark:hover:bg-neutral-800 hover:bg-neutral-100'
+    ]"
+    class="flex-1 flex items-center justify-center px-2 py-1 font-semibold rounded-lg duration-300 ease-linear cursor-pointer"
+  >
+    <i
+      [ngClass]="[
+        selectedTab === 'perfiles'
+          ? 'bi bi-shield-fill bg-blue-700 text-white'
+          : 'bi bi-shield bg-neutral-200 dark:bg-neutral-700'
+      ]"
+      class="w-7 h-7 leading-7 rounded-full text-center"
+    ></i>
+    <p class="ml-2 lg:flex hidden">Perfiles</p>
+  </button>
+
+  <button
+    (click)="selectTab('permisos')"
+    [ngClass]="[
+      selectedTab === 'permisos'
+        ? 'bg-neutral-300 dark:bg-neutral-950 '
+        : 'dark:hover:bg-neutral-800 hover:bg-neutral-100'
+    ]"
+    class="flex-1 flex items-center justify-center px-2 py-1 font-semibold rounded-lg duration-300 ease-linear cursor-pointer"
+  >
+    <i
+      [ngClass]="[
+        selectedTab === 'permisos'
+          ? 'bi bi-lock-fill bg-blue-700 text-white'
+          : 'bi bi-lock bg-neutral-200 dark:bg-neutral-700'
+      ]"
+      class="w-7 h-7 leading-7 rounded-full text-center"
+    ></i>
+    <p class="ml-2 lg:flex hidden">Permisos</p>
+  </button>
+</div>
+
+<div
+  class="w-full bg-white dark:bg-neutral-900 p-7 rounded-lg border dark:border-neutral-700 border-neutral-300"
+>
+  @if (selectedTab === 'usuarios') {
+  <div animate.enter="slide-down-fade">
+    <app-usuarios />
+  </div>
+
+  } @else if(selectedTab === 'perfiles'){
+  <div animate.enter="slide-down-fade">
+    <app-perfiles />
+  </div>
+  } @else if(selectedTab === 'permisos'){
+  <div animate.enter="slide-down-fade">
+    <app-permisos />
+  </div>
+  }
+</div>

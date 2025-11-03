@@ -1,0 +1,108 @@
+<div
+  #sidebar
+  class="sidebar fixed top-[60px] bottom-0 left-0 p-2 md:w-[350px] w-[80%] overflow-y-auto scrollbar-thin scrollbar-track-neutral-100 dark:scrollbar-track-neutral-900 scrollbar-thumb-neutral-400 text-center dark:bg-neutral-900 transform bg-white transition-all duration-300 z-30 select-none"
+  [ngClass]="{
+    '-translate-x-full': !isSidebarOpen,
+    'translate-x-0': isSidebarOpen,
+    'lg:translate-x-0': true
+  }"
+>
+  <!--
+  <div class="text-neutral-00 text-neutral-700 dark:text-neutral-200 text-xl">
+    <div class="items-center justify-center mt-10">
+      <div class="flex items-center justify-center mt-10 mb-5">
+        <img [src]="userDefUrl" class="w-40 h-40 object-cover rounded-lg" />
+      </div>
+      <h2 class="font-bold text-[30px] mb-1">{{ userName }}</h2>
+      <div class="text-neutral-500 text-base mb-5">{{ perfilName }}</div>
+    </div>
+    <div class="my-2 bg-neutral-600 h-[1px]"></div>
+  </div>
+
+  <div
+    class="p-2.5 flex items-center rounded-md px-4 duration-300 dark:bg-neutral-700 bg-neutral-300"
+  >
+    <i class="bi bi-search text-sm"></i>
+    <input
+      type="text"
+      placeholder="Buscar"
+      class="text-[15px] ml-4 w-full bg-transparent focus:outline-none"
+    />
+  </div>
+-->
+  @for (item of menuItems; track $index) { @if(!item.children || item.children.length === 0){
+  <div
+    [routerLink]="item.path"
+    routerLinkActive="bg-neutral-200 dark:bg-neutral-700"
+    #rla="routerLinkActive"
+    class="p-2.5 mt-3 flex text-lg font-bold items-center rounded-md px-4 duration-300 cursor-pointer hover:bg-neutral-100 dark:hover:bg-neutral-800"
+    (click)="closeMenu()"
+    [ngClass]="
+      rla.isActive
+        ? 'hover:bg-neutral-200 hover:dark:bg-neutral-700 '
+        : 'text-neutral-700 dark:text-neutral-300'
+    "
+  >
+    <div
+      [ngClass]="[
+        rla.isActive
+          ? 'dark:bg-blue-500 bg-blue-700/80 text-white'
+          : 'dark:bg-neutral-600 bg-neutral-200 text-neutral-900 dark:text-white'
+      ]"
+      class="flex w-10 h-10 justify-center items-center rounded-full"
+    >
+      <i
+        [ngClass]="[rla.isActive  ? item.data?.['iconActive']  : item.data?.['iconDefault'] ]"
+        class="text-lg"
+      ></i>
+    </div>
+    <span class="text-[15px] ml-4">{{ item.title }}</span>
+  </div>
+  } @else if(item.children && item.children.length > 0 && item.title){
+  <div
+    class="p-2.5 mt-3 flex text-lg dark:text-neutral-200 font-bold items-center rounded-md px-4 duration-300 cursor-pointer hover:bg-neutral-100 dark:hover:bg-neutral-800"
+    routerLinkActive="active-parent"
+    #parentRla="routerLinkActive"
+  >
+    <div class="flex w-full items-center">
+      <i
+        [class]="item.data?.['iconDefault'] "
+        class="w-10 h-10 text-center rounded-full leading-10 dark:bg-neutral-600 bg-neutral-200 text-neutral-900 dark:text-white"
+      ></i>
+      <span class="text-[15px] ml-4">{{ item.title }}</span>
+    </div>
+  </div>
+  @for (submenu of item.children; track $index) {
+  <div
+    [routerLink]="[item.path + '/' + submenu.path]"
+    routerLinkActive="bg-neutral-300 dark:bg-neutral-700"
+    #rla="routerLinkActive"
+    class="ml-10 p-2.5 mt-2 flex text-lg dark:text-neutral-200 items-center rounded-md px-4 duration-300 cursor-pointer hover:bg-neutral-100 dark:hover:bg-neutral-800"
+    id="submenu"
+    (click)="closeMenu()"
+    [ngClass]="
+      rla.isActive
+        ? 'hover:bg-neutral-100 hover:dark:bg-neutral-700 '
+        : 'text-neutral-700 dark:text-neutral-300'
+    "
+  >
+    <div
+      [ngClass]="[
+        rla.isActive
+          ? 'dark:bg-blue-500 bg-blue-700/80 text-white'
+          : 'dark:bg-neutral-600 bg-neutral-200 text-neutral-900 dark:text-white'
+      ]"
+      class="flex w-8 h-8 justify-center items-center rounded-full"
+    >
+      <i
+        [ngClass]="[rla.isActive  ? submenu.data?.['iconActive']  : submenu.data?.['iconDefault'], ]"
+        class="text-lg"
+      ></i>
+    </div>
+
+    <span class="text-[15px] ml-4">
+      {{ submenu.title }}
+    </span>
+  </div>
+  } }}
+</div>

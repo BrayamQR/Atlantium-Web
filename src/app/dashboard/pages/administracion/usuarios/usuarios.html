@@ -1,0 +1,1008 @@
+@if(loading){
+<div class="fixed inset-0 bg-neutral-950/60 flex items-center justify-center z-50">
+  <div
+    class="bg-white dark:bg-neutral-900 px-10 py-8 rounded-2xl shadow-lg flex flex-col items-center"
+  >
+    <div
+      class="animate-spin rounded-full h-14 w-14 border-t-4 border-blue-600 border-solid mb-4"
+    ></div>
+    <p class="text-lg font-semibold text-neutral-700 dark:text-neutral-200">
+      Procesando registro...
+    </p>
+  </div>
+</div>
+}
+
+<div
+  class="w-full mb-10 lg:flex-row flex flex-col gap-x-5 items-center lg:justify-between justify-start gap-5"
+>
+  <h3 class="text-lg font-semibold text-start">Gestión de Usuarios</h3>
+  <div class="flex flex-col lg:flex-row gap-10 lg:w-[60%] w-full items-center">
+    <div class="w-full">
+      <app-custom-text-field
+        label="Buscar usuarios..."
+        name="searchtext"
+        Icon="bi bi-search"
+        [ActionClear]="true"
+        (TextValue)="onFilterTextChange($event)"
+      />
+    </div>
+
+    <app-button
+      Label="Nuevo Usuario"
+      btnClass="font-semibold text-white"
+      bgColor="bg-blue-500"
+      hoverColor="hover:bg-blue-600"
+      Icon="bi-plus-lg"
+      (Action)="openModal()"
+    />
+  </div>
+</div>
+<div>
+  <div class="grid lg:grid-cols-2 grid-cols-1 gap-5 w-full">
+    @for (item of (lstUsuarios | usuario: FilterText).filteredData| paginate: {itemsPerPage:
+    itemsPerPage, currentPage: CurrentPage}; track $index) {
+
+    <div
+      class="w-full border border-neutral-300 dark:border-neutral-700 hover:border-blue-300 rounded-lg p-5 duration-300 cursor-pointer"
+      animate.enter="zoom-in-fade"
+    >
+      <div class="flex justify-between lg:flex-row flex-col mb-2 gap-2">
+        <div>
+          <div class="flex items-center mb-2">
+            <i class="bi bi-person-circle text-blue-400 mr-2"></i>
+            @if(item.idTipoPersona == 1 && item.personaNatural){
+            <h3 class="text-lg font-bold">
+              {{ item.personaNatural.nomPersona + ' ' + item.personaNatural.apePersona }}
+            </h3>
+            } @else if(item.idTipoPersona === 2 &&item.personaJuridica){
+            <h3 class="text-lg font-bold">
+              {{ item.personaJuridica.razonSocial }}
+            </h3>
+            }
+          </div>
+        </div>
+        <div class="w-auto">
+          @if(item.estadoUsuario == true){
+          <p
+            class="py-1 px-3 text-xs text-white bg-blue-700 dark:bg-blue-400 font-semibold rounded-md w-fit"
+          >
+            Activo
+          </p>
+          }@else{
+          <p
+            class="py-1 px-3 text-xs text-white bg-red-700 dark:bg-red-400 font-semibold rounded-md w-fit"
+          >
+            Inactivo
+          </p>
+          }
+        </div>
+      </div>
+      <div class="flex flex-col gap-2 w-full mb-4">
+        <div class="text-neutral-500 flex items-center text-sm">
+          <i class="bi bi-envelope mr-2 text-lg"></i>
+          <p>{{ item.emailUsuario }}</p>
+        </div>
+        <div class="text-neutral-500 flex items-center text-sm">
+          <i class="bi bi-telephone mr-2 text-lg"></i>
+          @if(item.idTipoPersona == 1 && item.personaNatural){
+          <p>{{ item.personaNatural.celPersona }}</p>
+          } @else if(item.idTipoPersona === 2 &&item.personaJuridica){
+          <p>
+            {{ item.personaJuridica.telContacto }}
+          </p>
+          }
+        </div>
+        <div class="text-neutral-500 flex items-center text-sm">
+          <i class="bi bi-shield mr-2 text-lg"></i>
+          <span class="flex"
+            >Perfil:
+            <p class="uppercase ml-1">{{ item.perfil?.nomPerfil }}</p></span
+          >
+        </div>
+        <div class="text-neutral-500 flex items-center text-sm">
+          <i class="bi bi-calendar-event mr-2 text-lg"></i>
+          <p>{{ item.fechaCreacion | date : 'dd/MM/yyyy' }}</p>
+        </div>
+      </div>
+      <app-divider Class="mb-6 block" />
+      <div class="flex flex-wrap gap-5 flex-col lg:flex-row">
+        <app-button
+          Label="Ver detalles"
+          Icon="bi bi-eye"
+          btnClass="border border-blue-800 hover:bg-blue-800 hover:text-white shadow-none"
+          (Action)="openModalInfo(item.idUsuario)"
+        />
+        @if(item.perfil?.idPerfil !== varCliente){
+
+        <app-button
+          Label="Restaurar contraseña"
+          Icon="bi bi-arrow-counterclockwise"
+          btnClass="border border-violet-700 hover:bg-violet-700 hover:text-white shadow-none"
+          (Action)="onRestorePassword(item.idUsuario)"
+        />} @if(item.perfil?.idPerfil !== varCliente && item.idUsuario !== idUsuario){
+        <app-button
+          Label="Eliminar"
+          Icon="bi bi-trash3"
+          btnClass="border border-red-900 hover:bg-red-900 hover:text-white shadow-none"
+          (Action)="onDelete(item.idUsuario)"
+        />}
+      </div>
+    </div>
+
+    } @if((lstUsuarios | usuario: FilterText).count ==0){
+    <div
+      class="w-full border border-neutral-700 hover:border-blue-300 rounded-lg p-5 duration-300 cursor-pointer mb-4 col-span-2"
+    >
+      <p class="text-center font-bold dark:text-neutral-400">No se encontraros datos</p>
+    </div>
+    }
+  </div>
+  <app-pagination
+    (pageChange)="onPageChange($event)"
+    [filteredData]="(lstUsuarios | usuario : FilterText).filteredData"
+    [itemsPerPage]="itemsPerPage"
+    [CurrentPage]="CurrentPage"
+  />
+</div>
+<app-dialog-modal TitleModal="Información del usuario" Size="max-w-4xl" #DialogModalFormUsuario>
+  <form [formGroup]="form" (ngSubmit)="onSubmit()">
+    <input type="hidden" formControlName="id" />
+    <section class="space-y-4">
+      <div class="flex flex-col gap-2 mb-6">
+        <h4 class="">Datos de acceso</h4>
+        <div class="grid lg:grid-cols-3 grid-cols-1 gap-5">
+          <app-custom-select
+            label="Tipo de persona"
+            name="idTipoPersona"
+            formControlName="idTipoPersona"
+            [Required]="true"
+            [showAsterisk]="true"
+            requiredErrorMessage="Seleccione un tipo de persona"
+            [options]="lstTipoPersona"
+            (valueChanged)="onSelectTipoPersona($event)"
+            #SelectTipoPersona
+          />
+          <app-custom-text-field
+            label="Correo electrónico"
+            name="emailUsuario"
+            type="email"
+            formControlName="emailUsuario"
+            Class="lg:col-span-2"
+            [Required]="true"
+            [showAsterisk]="true"
+            requiredErrorMessage="El correo electrónico es obligatorio"
+            [Pattern]="patternsUtil.EMAIL"
+            patternErrorMessage="Ingrese un correo valido .Ej. example@example.com"
+            #TextFieldEmailUsuario
+          />
+          <app-custom-text-field
+            label="Contraseña"
+            name="passwordUsuario"
+            formControlName="passwordUsuario"
+            type="password"
+            [Required]="true"
+            [showAsterisk]="true"
+            requiredErrorMessage="La contraseña es obligatoria"
+            [hidden]="isEditing"
+            #TextFieldPasswordUsuario
+          />
+          <app-custom-text-field
+            label="Confirmar contraseña"
+            name="confirmPasswordUsuario"
+            formControlName="confirmPasswordUsuario"
+            type="password"
+            [Required]="true"
+            [showAsterisk]="true"
+            [customValidation]="passwordMatchValidator"
+            requiredErrorMessage="La confirmación de la contraseña es obligatoria"
+            [hidden]="isEditing"
+            #TextFieldConfirmPasswordUsuario
+          />
+          <app-custom-select
+            label="Perfíl"
+            name="idPerfil"
+            formControlName="idPerfil"
+            [Required]="true"
+            [showAsterisk]="true"
+            requiredErrorMessage="Seleccione un perfíl"
+            [options]="lstPerfil"
+            (valueChanged)="onSelectPerfil($event)"
+            #SelectPerfil
+          />
+        </div>
+      </div>
+
+      <div class="flex flex-col gap-2 mb-6" [hidden]="tipoPersona !== 1">
+        <h4>Datos personales</h4>
+
+        <div class="grid lg:grid-cols-3 grid-cols-1 gap-5">
+          <div class="grid lg:grid-cols-3 grid-cols-1 col-span-3 gap-5">
+            <div class="flex gap-3 items-center">
+              <app-custom-text-field
+                label="D.N.I."
+                name="docIdentidad"
+                formControlName="docIdentidad"
+                [Required]="true"
+                [showAsterisk]="true"
+                requiredErrorMessage="El D.N.I. es obligatorio"
+                MinLength="8"
+                MaxLength="8"
+                minLengthErrorMessage="El D.N.I. debe tener 8 dígitos"
+                [Pattern]="patternsUtil.NUMBERS"
+                patternErrorMessage="El D.N.I. solo debe tener numeros"
+                (TextValue)="onDNIValue($event)"
+                Class="w-full"
+                #TextFieldDNIPersona
+              />
+              <app-button-fab
+                Icon="bi bi-search"
+                bgColor="bg-blue-800"
+                hoverColor="hover:bg-blue-900"
+                Tooltip="Buscar"
+                [showTitle]="true"
+                (Action)="onBuscarDNI()"
+              />
+            </div>
+
+            <app-custom-text-field
+              label="R.U.C."
+              name="rucPersonaNatural"
+              formControlName="rucPersonaNatural"
+              MinLength="11"
+              MaxLength="11"
+              minLengthErrorMessage="El R.U.C. debe tener 11 dígitos"
+              [Pattern]="patternsUtil.NUMBERS"
+              patternErrorMessage="El R.U.C. solo debe tener numeros"
+              #TextFieldRUCPersona
+            />
+          </div>
+
+          <div class="grid lg:grid-cols-4 grid-cols-1 lg:col-span-3 gap-5">
+            <app-custom-text-field
+              label="Nombres"
+              name="nomPersona"
+              formControlName="nomPersona"
+              Class="lg:col-span-2"
+              [Required]="true"
+              [showAsterisk]="true"
+              requiredErrorMessage="Los nombres son obligatorios"
+              [Pattern]="patternsUtil.LETTERS_AND_SPACES"
+              patternErrorMessage="Los nombres deben tener caratecteres alfaveticos"
+              #TextFieldNomPersona
+            />
+            <app-custom-text-field
+              label="Apellidos"
+              name="apePersona"
+              formControlName="apePersona"
+              Class="lg:col-span-2"
+              [Required]="true"
+              [showAsterisk]="true"
+              requiredErrorMessage="Los apellidos son obligatorios"
+              [Pattern]="patternsUtil.LETTERS_AND_SPACES"
+              patternErrorMessage="Los apellidos deben tener caratecteres alfaveticos"
+              #TextFieldApePersona
+            />
+          </div>
+          <app-custom-date-picker
+            label="Fecha de nacimiento"
+            name="fechaNacimiento"
+            formControlName="fechaNacimiento"
+            [Required]="true"
+            [showAsterisk]="true"
+            requiredErrorMessage="La fecha de nacimiento es obligatoria"
+            #DatePickerFechaNacimiento
+          />
+          <app-custom-text-field
+            label="Dirección"
+            name="dirPersona"
+            formControlName="dirPersona"
+            Class="lg:col-span-2"
+            [Required]="true"
+            [showAsterisk]="true"
+            requiredErrorMessage="La dirección es obligatoria"
+            #TextFieldDirPersona
+          />
+          <div class="grid lg:grid-cols-4 grid-cols-1 lg:col-span-3 gap-5">
+            <app-custom-text-field
+              label="Teléfono fijo"
+              name="telPersona"
+              formControlName="telPersona"
+              MinLength="6"
+              MaxLength="11"
+              minLengthErrorMessage="El teléfono debe tener al menos 6 dígitos"
+              [Pattern]="patternsUtil.NUMBERS"
+              patternErrorMessage="El teléfono solo debe tener caracteres numéricos"
+              #TextFieldTelFijoPersona
+            />
+            <app-custom-text-field
+              label="Celular"
+              name="celPersona"
+              formControlName="celPersona"
+              [Required]="true"
+              [showAsterisk]="true"
+              requiredErrorMessage="El celular es obligatorio"
+              MinLength="9"
+              MaxLength="9"
+              minLengthErrorMessage="El celular debe tener 9 dígitos"
+              [Pattern]="patternsUtil.NUMBERS"
+              patternErrorMessage="El celular solo debe tener caracteres numéricos"
+              #TextFieldCelPersona
+            />
+            <app-custom-autocomplete
+              label="Ubigeo"
+              [Required]="true"
+              [showAsterisk]="true"
+              name="distritoPersona"
+              formControlName="distritoPersona"
+              requiredErrorMessage="El ubigeo es obligatorio"
+              [options]="lstUbigeo"
+              Class="col-span-2"
+              #AutocompleteDistritoPersona
+            />
+          </div>
+        </div>
+      </div>
+      <div class="flex flex-col gap-2 mb-6" [hidden]="tipoPersona !== 1 || !isProfesional">
+        <h4>Datos profesionales</h4>
+        <div class="grid lg:grid-cols-3 grid-cols-1 gap-5">
+          <app-custom-text-field
+            label="C.I.P."
+            name="cipProfesional"
+            [Required]="isProfesional"
+            [showAsterisk]="true"
+            requiredErrorMessage="El C.I.P. es obligatoria"
+            [Pattern]="patternsUtil.NUMBERS"
+            patternErrorMessage="El C.I.P. solo debe tener caracteres numéricos"
+            formControlName="cipProfesional"
+            #TextFieldCipPersona
+          />
+          <app-custom-text-field
+            label="Especialidad"
+            name="espeProfesional"
+            [Required]="isProfesional"
+            [showAsterisk]="true"
+            requiredErrorMessage="La especialidad es obligatoria"
+            formControlName="espeProfesional"
+            Class="lg:col-span-2"
+            #TextFieldEspecialidadPersona
+          />
+          <app-panel TitlePanel="Portafolio" titleClass="text-neutral-400" Class="lg:col-span-3">
+            <app-custom-input-file
+              #InputFilePersona
+              [multiple]="false"
+              (filesChange)="onFileChange($event)"
+            >
+              <i class="bi bi-cloud-upload text-4xl mb-2"></i>
+              <p>
+                <span class="font-semibold">Haz clic para subir</span> o arrastra tu portafolios
+                aquí
+              </p>
+              <p class="text-xs">
+                Formatos permitidos: <strong>PDF, JPG, PNG</strong><br />
+                Tamaño máximo: <strong>10 MB por archivo</strong>
+              </p>
+            </app-custom-input-file>
+          </app-panel>
+        </div>
+      </div>
+
+      <div class="flex flex-col gap-2 mb-6" [hidden]="tipoPersona !== 2">
+        <h4>Datos de la empresa</h4>
+        <div class="grid lg:grid-cols-3 grid-cols-1 gap-5">
+          <div class="grid lg:grid-cols-3 gap-3 items-center col-span-3">
+            <app-custom-text-field
+              label="R.U.C."
+              name="rucPersonaJuridica"
+              formControlName="rucPersonaJuridica"
+              [Required]="true"
+              [showAsterisk]="true"
+              requiredErrorMessage="El R.U.C. es obligatorio"
+              MinLength="11"
+              MaxLength="11"
+              minLengthErrorMessage="El R.U.C. debe tener 11 dígitos"
+              [Pattern]="patternsUtil.NUMBERS"
+              patternErrorMessage="El R.U.C. solo debe tener caracteres numéricos"
+              (TextValue)="onRUCValue($event)"
+              #TextFieldRUCEmpresa
+            />
+            <app-button-fab
+              Icon="bi bi-search"
+              bgColor="bg-blue-800"
+              hoverColor="hover:bg-blue-900"
+              Tooltip="Buscar"
+              [showTitle]="true"
+              (Action)="onBuscarRUC()"
+            />
+          </div>
+          <div class="grid lg:grid-cols-4 gap-5 items-center col-span-3">
+            <app-custom-text-field
+              label="Razón social"
+              name="razonSocial"
+              formControlName="razonSocial"
+              Class="lg:col-span-2"
+              [Required]="true"
+              [showAsterisk]="true"
+              requiredErrorMessage="La razón social es obligatoria"
+              #TextFieldRazonSocialEmpresa
+            />
+
+            <app-custom-text-field
+              label="Nombre comercial"
+              name="nomComercio"
+              formControlName="nomComercio"
+              Class="lg:col-span-2"
+              #TextFieldNomComercialEmpresa
+            />
+            <app-custom-select
+              label="Tipo de sociedad"
+              name="idTipoSociedad"
+              formControlName="idTipoSociedad"
+              [Required]="true"
+              requiredErrorMessage="El tipo de sociedad es obligatorio"
+              [showAsterisk]="true"
+              [options]="lstTipoSociedad"
+              #SelectTipoSociedad
+            />
+            <app-custom-text-field
+              label="Nro. de contacto"
+              name="telContacto"
+              formControlName="telContacto"
+              MinLength="6"
+              MaxLength="11"
+              minLengthErrorMessage="El teléfono debe tener al menos 6 dígitos"
+              [Pattern]="patternsUtil.NUMBERS"
+              patternErrorMessage="El teléfono solo debe tener caracteres numéricos"
+              #TextFieldNroContactoEmpresa
+            />
+            <app-custom-text-field
+              label="Dirección fiscal"
+              name="dirLegal"
+              formControlName="dirLegal"
+              [Required]="true"
+              [showAsterisk]="true"
+              requiredErrorMessage="La dirección fiscal es obligatoria"
+              Class="col-span-2"
+              #TextFieldDirFiscalEmpresa
+            />
+            <app-custom-autocomplete
+              label="Ubigeo"
+              [Required]="true"
+              [showAsterisk]="true"
+              name="distritoEmpresa"
+              formControlName="distritoEmpresa"
+              requiredErrorMessage="El ubigeo es obligatorio"
+              [options]="lstUbigeo"
+              Class="col-span-2"
+              #AutocompleteDistritoEmpresa
+            />
+            <app-custom-text-field
+              label="Sitio web"
+              name="webEmpresarial"
+              formControlName="webEmpresarial"
+              Class="lg:col-span-2"
+              #TextFieldWebEmpresa
+            />
+          </div>
+        </div>
+      </div>
+      <div class="flex flex-col gap-2 mb-6" [hidden]="tipoPersona !== 2">
+        <h4>Datos del representante legal</h4>
+        <div class="grid lg:grid-cols-3 grid-cols-1 gap-5">
+          <div class="flex gap-3 items-center">
+            <app-custom-text-field
+              label="D.N.I."
+              name="docIdentidadRep"
+              formControlName="docIdentidadRep"
+              [Required]="true"
+              [showAsterisk]="true"
+              requiredErrorMessage="El D.N.I. es obligatorio"
+              MinLength="8"
+              MaxLength="8"
+              minLengthErrorMessage="El D.N.I. debe tener 8 dígitos"
+              [Pattern]="patternsUtil.NUMBERS"
+              patternErrorMessage="El D.N.I. solo debe tener caracteres numéricos"
+              Class="w-full"
+              (TextValue)="onDNIValue($event)"
+              #TextFieldDNIRepresentante
+            />
+            <app-button-fab
+              Icon="bi bi-search"
+              bgColor="bg-blue-800"
+              hoverColor="hover:bg-blue-900"
+              Tooltip="Buscar"
+              [showTitle]="true"
+              (Action)="onBuscarDNIRepresentante()"
+            />
+          </div>
+
+          <app-custom-text-field
+            label="Nombres"
+            name="nomRepresentante"
+            formControlName="nomRepresentante"
+            Class="lg:col-span-2"
+            [Required]="true"
+            [showAsterisk]="true"
+            requiredErrorMessage="Los nombres son obligatorios"
+            [Pattern]="patternsUtil.LETTERS_AND_SPACES"
+            patternErrorMessage="Los nombres deben tener caratecteres alfaveticos"
+            #TextFieldNomRepresentante
+          />
+          <app-custom-text-field
+            label="Apellidos"
+            name="apeRepresentante"
+            formControlName="apeRepresentante"
+            Class="lg:col-span-2"
+            [Required]="true"
+            [showAsterisk]="true"
+            requiredErrorMessage="Los apellidos son obligatorios"
+            [Pattern]="patternsUtil.LETTERS_AND_SPACES"
+            patternErrorMessage="Los apellidos deben tener caratecteres alfaveticos"
+            #TextFieldApeRepresentante
+          />
+          <app-custom-text-field
+            label="Teléfono"
+            name="celContacto"
+            formControlName="celContacto"
+            [Required]="true"
+            [showAsterisk]="true"
+            requiredErrorMessage="El teléfono es obligatorio"
+            MinLength="6"
+            MaxLength="11"
+            minLengthErrorMessage="El teléfono debe tener al menos 6 dígitos"
+            [Pattern]="patternsUtil.NUMBERS"
+            patternErrorMessage="El teléfono solo debe tener caracteres numéricos"
+            #TextFieldTelContactoRepresentante
+          />
+          <div class="grid lg:grid-cols-4 grid-cols-1 gap-5 col-span-3">
+            <app-custom-text-field
+              label="Correo electrónico"
+              name="emailRepresentante"
+              formControlName="emailRepresentante"
+              Class="lg:col-span-2"
+              type="email"
+              [Required]="true"
+              [showAsterisk]="true"
+              requiredErrorMessage="El correo electrónico es obligatorio"
+              [Pattern]="patternsUtil.EMAIL"
+              patternErrorMessage="Ingrese un correo valido .Ej. example@example.com"
+              #TextFieldEmailRepresentante
+            />
+            <app-custom-text-field
+              label="Cargo"
+              name="cargoRepresentante"
+              formControlName="cargoRepresentante"
+              Class="lg:col-span-2"
+              [Required]="true"
+              [showAsterisk]="true"
+              requiredErrorMessage="El cargo es obligatorio"
+              #TextFieldCargoRepresentante
+            />
+          </div>
+        </div>
+      </div>
+    </section>
+    <div class="flex items-center w-full mb-5 z-0">
+      <span class="text-red-500 dark:text-red-400 font-semibold"> * Campos obligatorios</span>
+    </div>
+    <div class="flex items-center justify-end w-full mt-5 gap-3 z-0">
+      <app-button
+        Label="Cancelar"
+        (Action)="closeModal()"
+        [bgDefault]="true"
+        [hoverDefault]="true"
+      />
+      <app-button
+        Label="Enviar"
+        btnClass="text-white"
+        bgColor="bg-blue-700"
+        hoverColor="hover:bg-blue-600"
+        Type="submit"
+      />
+    </div>
+  </form>
+</app-dialog-modal>
+<app-dialog-modal TitleModal="Información del usuario" Size="max-w-xl" #DialogModalInfoUsuario>
+  @if(usuario){
+  <div class="flex justify-between items-center mb-5">
+    @if(usuario.personaNatural){
+    <div class="flex flex-col">
+      <h3 class="font-bold text-lg">
+        {{ usuario.personaNatural.nomPersona + ' ' + usuario.personaNatural.apePersona }}
+      </h3>
+      <h5 class="text-sm dark:text-neutral-400 text-neutral-800">Persona natural</h5>
+    </div>
+
+    } @else if(usuario.personaJuridica){
+    <div class="flex flex-col">
+      <h3 class="font-bold text-lg">
+        {{ usuario.personaJuridica.razonSocial }}
+      </h3>
+      <h5 class="text-sm dark:text-neutral-400 text-neutral-800">Persona juridica</h5>
+    </div>
+
+    } @if(usuario.estadoUsuario == true){
+    <span
+      class="py-1 px-3 text-xs text-white bg-blue-700 dark:bg-blue-400 font-semibold rounded-md w-fit"
+    >
+      Activo
+    </span>
+    } @else{
+    <p
+      class="py-1 px-3 text-xs text-white bg-red-700 dark:bg-red-400 font-semibold rounded-md w-fit"
+    >
+      Inactivo
+    </p>
+    }
+  </div>
+  <div class="flex flex-col gap-1 mb-5">
+    <h4 class="font font-semibold text-sm">Detalles del usuario</h4>
+
+    <div class="grid lg:grid-cols-2 grid-cols-1 gap-2 w-full text-sm">
+      <div class="flex items-center gap-3">
+        <i
+          class="bi bi-at dark:bg-blue-800/50 bg-blue-400 text-white w-10 h-10 text-xl leading-10 text-center rounded-full"
+        ></i>
+        <div class="flex flex-col gap-1">
+          <h5 class="text-xs dark:text-neutral-400 text-neutral-800">Correo electrónico</h5>
+          <h6>{{ usuario.emailUsuario }}</h6>
+        </div>
+      </div>
+      <div class="flex items-center gap-3">
+        <i
+          class="bi bi-shield dark:bg-blue-800/50 bg-blue-400 text-white w-10 h-10 text-xl leading-10 text-center rounded-full"
+        ></i>
+        <div class="flex flex-col gap-1">
+          <h5 class="text-xs dark:text-neutral-400 text-neutral-800">Perfíl</h5>
+          <h6>{{ usuario.perfil?.nomPerfil }}</h6>
+        </div>
+      </div>
+      <div class="flex items-center gap-3">
+        <i
+          class="bi bi-calendar-event dark:bg-blue-800/50 bg-blue-400 text-white w-10 h-10 text-xl leading-10 text-center rounded-full"
+        >
+        </i>
+        <div class="flex flex-col gap-1">
+          <h5 class="text-xs dark:text-neutral-400 text-neutral-800">Fecha de creación</h5>
+          <h6>{{ usuario.fechaCreacion | date : 'dd/MM/yyyy' }}</h6>
+        </div>
+      </div>
+
+      <div class="flex items-center gap-3">
+        <i
+          class="bi bi-person-check dark:bg-blue-800/50 bg-blue-400 text-white w-10 h-10 text-xl leading-10 text-center rounded-full"
+        >
+        </i>
+        <div class="flex flex-col gap-1">
+          <h5 class="text-xs dark:text-neutral-400 text-neutral-800">Verificación</h5>
+          @if(!usuario.emailVerificado){
+          <div
+            class="py-1 px-3 text-xs text-white bg-red-700 dark:bg-red-400 font-semibold rounded-md w-fit flex gap-2 items-center"
+          >
+            <i class="bi bi-exclamation-triangle-fill"></i>
+            <span>Falta verificar</span>
+          </div>
+          } @else{
+          <div
+            class="py-1 px-3 text-xs text-white bg-green-700 dark:bg-green-400 font-semibold rounded-md w-fit flex gap-2 items-center"
+          >
+            <i class="bi bi-check2-circle"></i>
+            <span>Verificado</span>
+          </div>
+          }
+        </div>
+      </div>
+    </div>
+  </div>
+  <div class="flex flex-col gap-1 mb-5">
+    @if(usuario.idTipoPersona == 1){
+    <h4 class="font-semibold text-sm">Datos personales</h4>
+    } @else {
+    <h4 class="font-semibold text-sm">Datos de la empresa</h4>
+    }
+
+    <div class="grid lg:grid-cols-2 grid-cols-1 gap-2 w-full text-sm">
+      @if(usuario.idTipoPersona == 1){
+      <div class="flex items-center gap-3">
+        <i
+          class="bi bi-person-vcard dark:bg-blue-800/50 bg-blue-400 text-white w-10 h-10 text-xl leading-10 text-center rounded-full"
+        ></i>
+        <div class="flex flex-col gap-1">
+          <h5 class="text-xs dark:text-neutral-400 text-neutral-800">D.N.I.</h5>
+          <h6>{{ usuario.personaNatural?.docIdentidad }}</h6>
+        </div>
+      </div>
+      @if(usuario.personaNatural?.rucPersonaNatural){
+      <div class="flex items-center gap-3">
+        <i
+          class="bi bi-person-vcard-fill dark:bg-blue-800/50 bg-blue-400 text-white w-10 h-10 text-xl leading-10 text-center rounded-full"
+        ></i>
+        <div class="flex flex-col gap-1">
+          <h5 class="text-xs dark:text-neutral-400 text-neutral-800">R.U.C.</h5>
+          <h6>{{ usuario.personaNatural?.rucPersonaNatural }}</h6>
+        </div>
+      </div>
+      }
+      <div class="flex items-center gap-3">
+        <i
+          class="bi bi-person-badge dark:bg-blue-800/50 bg-blue-400 text-white w-10 h-10 text-xl leading-10 text-center rounded-full"
+        ></i>
+        <div class="flex flex-col gap-1">
+          <h5 class="text-xs dark:text-neutral-400 text-neutral-800">Nombres</h5>
+          <h6>{{ usuario.personaNatural?.nomPersona }}</h6>
+        </div>
+      </div>
+      <div class="flex items-center gap-3">
+        <i
+          class="bi bi-person-badge-fill dark:bg-blue-800/50 bg-blue-400 text-white w-10 h-10 text-xl leading-10 text-center rounded-full"
+        ></i>
+        <div class="flex flex-col gap-1">
+          <h5 class="text-xs dark:text-neutral-400 text-neutral-800">Apellidos</h5>
+          <h6>{{ usuario.personaNatural?.apePersona }}</h6>
+        </div>
+      </div>
+      <div class="flex items-center gap-3">
+        <i
+          class="bi bi-calendar-event dark:bg-blue-800/50 bg-blue-400 text-white w-10 h-10 text-xl leading-10 text-center rounded-full"
+        ></i>
+        <div class="flex flex-col gap-1">
+          <h5 class="text-xs dark:text-neutral-400 text-neutral-800">Fecha de nacimiento</h5>
+          <h6>{{ usuario.personaNatural?.fechaNacimiento | date : 'dd/MM/yyyy' }}</h6>
+        </div>
+      </div>
+      @if(usuario.personaNatural?.telPersona){
+      <div class="flex items-center gap-3">
+        <i
+          class="bi bi-telephone dark:bg-blue-800/50 bg-blue-400 text-white w-10 h-10 text-xl leading-10 text-center rounded-full"
+        ></i>
+        <div class="flex flex-col gap-1">
+          <h5 class="text-xs dark:text-neutral-400 text-neutral-800">Teléfono fijo</h5>
+          <h6>{{ usuario.personaNatural?.telPersona }}</h6>
+        </div>
+      </div>
+      }
+      <div class="flex items-center gap-3">
+        <i
+          class="bi bi-telephone-fill dark:bg-blue-800/50 bg-blue-400 text-white w-10 h-10 text-xl leading-10 text-center rounded-full"
+        ></i>
+        <div class="flex flex-col gap-1">
+          <h5 class="text-xs dark:text-neutral-400 text-neutral-800">Celular</h5>
+          <h6>{{ usuario.personaNatural?.celPersona }}</h6>
+        </div>
+      </div>
+      <div class="flex items-center gap-3 lg:col-span-2 col-span-1">
+        <i
+          class="bi bi-geo-alt dark:bg-blue-800/50 bg-blue-400 text-white w-10 h-10 text-xl leading-10 text-center rounded-full"
+        ></i>
+        <div class="flex flex-col gap-1">
+          <h5 class="text-xs dark:text-neutral-400 text-neutral-800">Dirección</h5>
+          <h6>
+            {{
+              usuario.personaNatural?.dirPersona +
+                ' - ' +
+                usuario.personaNatural?.distrito?.descDistrito
+            }}
+          </h6>
+        </div>
+      </div>
+      } @else{
+      <div class="flex items-center gap-3">
+        <i
+          class="bi bi-person-vcard-fill dark:bg-blue-800/50 bg-blue-400 text-white w-10 h-10 text-xl leading-10 text-center rounded-full"
+        ></i>
+        <div class="flex flex-col gap-1">
+          <h5 class="text-xs dark:text-neutral-400 text-neutral-800">R.U.C.</h5>
+          <h6>{{ usuario.personaJuridica?.rucPersonaJuridica }}</h6>
+        </div>
+      </div>
+      <div class="flex items-center gap-3">
+        <i
+          class="bi bi-buildings dark:bg-blue-800/50 bg-blue-400 text-white w-10 h-10 text-xl leading-10 text-center rounded-full"
+        ></i>
+        <div class="flex flex-col gap-1">
+          <h5 class="text-xs dark:text-neutral-400 text-neutral-800">Razon social</h5>
+          <h6>
+            {{
+              usuario.personaJuridica?.razonSocial +
+                ' ' +
+                usuario.personaJuridica?.tipoSociedad?.codTipoSociedad
+            }}
+          </h6>
+        </div>
+      </div>
+      @if (usuario.personaJuridica?.nomComercio) {}
+      <div class="flex items-center gap-3">
+        <i
+          class="bi bi-buildings-fill dark:bg-blue-800/50 bg-blue-400 text-white w-10 h-10 text-xl leading-10 text-center rounded-full"
+        ></i>
+        <div class="flex flex-col gap-1">
+          <h5 class="text-xs dark:text-neutral-400 text-neutral-800">Nombre comercial</h5>
+          <h6>
+            {{ usuario.personaJuridica?.nomComercio }}
+          </h6>
+        </div>
+      </div>
+      @if(usuario.personaJuridica?.telContacto){
+      <div class="flex items-center gap-3">
+        <i
+          class="bi bi-telephone dark:bg-blue-800/50 bg-blue-400 text-white w-10 h-10 text-xl leading-10 text-center rounded-full"
+        ></i>
+        <div class="flex flex-col gap-1">
+          <h5 class="text-xs dark:text-neutral-400 text-neutral-800">Teléfono de contacto</h5>
+          <h6>{{ usuario.personaJuridica?.telContacto }}</h6>
+        </div>
+      </div>
+      }
+      <div class="flex items-center gap-3 lg:col-span-2 col-span-1">
+        <i
+          class="bi bi-geo-alt dark:bg-blue-800/50 bg-blue-400 text-white w-10 h-10 text-xl leading-10 text-center rounded-full"
+        ></i>
+        <div class="flex flex-col gap-1">
+          <h5 class="text-xs dark:text-neutral-400 text-neutral-800">Dirección legal</h5>
+          <h6>
+            {{
+              usuario.personaJuridica?.dirLegal +
+                ' - ' +
+                usuario.personaJuridica?.distrito?.descDistrito
+            }}
+          </h6>
+        </div>
+      </div>
+      @if(usuario.personaJuridica?.webEmpresarial){
+      <div class="flex items-center gap-3 lg:col-span-2 col-span-1">
+        <a
+          class="w-full bg-blue-900 text-center py-2 rounded-sm hover:bg-blue-800 duration-300 ease-linear flex gap-2 items-center justify-center font-bold text-white"
+          [href]="usuario.personaJuridica?.webEmpresarial"
+          target="_blank"
+          rel="noopener noreferrer"
+          ><i class="bi bi-globe"></i> Visita nuestra web</a
+        >
+      </div>
+      } }
+    </div>
+  </div>
+  <div class="flex flex-col gap-1 mb-5">
+    @if(usuario.idTipoPersona == 1 && usuario.perfil?.idPerfil == varProfesional){
+    <h4 class="font-semibold text-sm">Datos profesionales</h4>
+    } @else if(usuario.idTipoPersona == 2 ){
+    <h4 class="font-semibold text-sm">Datos del representante</h4>
+    } @if((usuario.idTipoPersona == 1 && usuario.perfil?.idPerfil == varProfesional) ||
+    usuario.idTipoPersona == 2){
+
+    <div class="grid lg:grid-cols-2 grid-cols-1 gap-2 w-full text-sm">
+      @if(usuario.idTipoPersona == 1){ @if(usuario.personaNatural?.cipProfesional){
+
+      <div class="flex items-center gap-3">
+        <i
+          class="bi bi-person-vcard dark:bg-blue-800/50 bg-blue-400 text-white w-10 h-10 text-xl leading-10 text-center rounded-full"
+        ></i>
+        <div class="flex flex-col gap-1">
+          <h5 class="text-xs dark:text-neutral-400 text-neutral-800">C.I.P.</h5>
+          <h6>{{ usuario.personaNatural?.cipProfesional }}</h6>
+        </div>
+      </div>
+      } @if (usuario.personaNatural?.espeProfesional) {
+      <div class="flex items-center gap-3">
+        <i
+          class="bi bi-hammer dark:bg-blue-800/50 bg-blue-400 text-white w-10 h-10 text-xl leading-10 text-center rounded-full"
+        ></i>
+        <div class="flex flex-col gap-1">
+          <h5 class="text-xs dark:text-neutral-400 text-neutral-800">Especialidad</h5>
+          <h6>{{ usuario.personaNatural?.espeProfesional }}</h6>
+        </div>
+      </div>
+      } @if(usuario.personaNatural?.archivo){
+      <div class="flex items-center gap-3 w-full">
+        <i
+          class="bi bi-person-badge dark:bg-blue-800/50 bg-blue-400 text-white w-10 h-10 text-xl leading-10 text-center rounded-full"
+        ></i>
+        <div class="flex flex-col gap-1">
+          <h6 class="text-xs dark:text-neutral-400 text-neutral-800">Portafolio</h6>
+          <div
+            target="_blank"
+            class="bg-neutral-100 px-3 py-2 flex gap-3 items-center cursor-pointer rounded-lg dark:bg-neutral-800 hover:bg-neutral-200 dark:hover:bg-neutral-700 transition duration-300 ease-linear w-fit"
+            (click)="verArchivo(usuario.personaNatural?.archivo?.rutaArchivo || null)"
+          >
+            <i
+              class="bi bi-file-earmark-text-fill w-8 h-8 rounded-full text-center bg-neutral-300 dark:bg-neutral-600 leading-8"
+            ></i>
+            <span class="font-semibold">{{ usuario.personaNatural?.archivo?.nombreArchivo }}</span>
+            <div class="shrink-0 ml-2" (click)="$event.stopPropagation()">
+              @if(usuario.idUsuario == idUsuario){
+              <div class="shrink-0 ml-2" (click)="$event.stopPropagation()">
+                <app-button-fab
+                  Tooltip="Eliminar"
+                  Icon="bi bi-trash3-fill"
+                  [showTitle]="true"
+                  bgColor="bg-red-800"
+                  hoverColor="hover:bg-red-700"
+                  btnClass="text-white"
+                />
+              </div>
+              }
+            </div>
+          </div>
+        </div>
+      </div>
+      } } @else{
+      <div class="flex items-center gap-3">
+        <i
+          class="bi bi-person-vcard dark:bg-blue-800/50 bg-blue-400 text-white w-10 h-10 text-xl leading-10 text-center rounded-full"
+        ></i>
+        <div class="flex flex-col gap-1">
+          <h5 class="text-xs dark:text-neutral-400 text-neutral-800">D.N.I.</h5>
+          <h6>{{ usuario.personaJuridica?.representanteLegal?.docIdentidad }}</h6>
+        </div>
+      </div>
+
+      <div class="flex items-center gap-3">
+        <i
+          class="bi bi-file-earmark-person dark:bg-blue-800/50 bg-blue-400 text-white w-10 h-10 text-xl leading-10 text-center rounded-full"
+        ></i>
+        <div class="flex flex-col gap-1">
+          <h5 class="text-xs dark:text-neutral-400 text-neutral-800">Nombres</h5>
+          <h6>{{ usuario.personaJuridica?.representanteLegal?.nomRepresentante }}</h6>
+        </div>
+      </div>
+      <div class="flex items-center gap-3">
+        <i
+          class="bi bi-file-earmark-person-fill dark:bg-blue-800/50 bg-blue-400 text-white w-10 h-10 text-xl leading-10 text-center rounded-full"
+        ></i>
+        <div class="flex flex-col gap-1">
+          <h5 class="text-xs dark:text-neutral-400 text-neutral-800">Apellidos</h5>
+          <h6>{{ usuario.personaJuridica?.representanteLegal?.apeRepresentante }}</h6>
+        </div>
+      </div>
+      @if(usuario.personaJuridica?.representanteLegal?.celContacto){
+
+      <div class="flex items-center gap-3">
+        <i
+          class="bi bi-telephone dark:bg-blue-800/50 bg-blue-400 text-white w-10 h-10 text-xl leading-10 text-center rounded-full"
+        ></i>
+        <div class="flex flex-col gap-1">
+          <h5 class="text-xs dark:text-neutral-400 text-neutral-800">Celular de contacto</h5>
+          <h6>{{ usuario.personaJuridica?.representanteLegal?.celContacto }}</h6>
+        </div>
+      </div>
+      } @if(usuario.personaJuridica?.representanteLegal?.emailRepresentante){
+
+      <div class="flex items-center gap-3">
+        <i
+          class="bi bi-at dark:bg-blue-800/50 bg-blue-400 text-white w-10 h-10 text-xl leading-10 text-center rounded-full"
+        ></i>
+        <div class="flex flex-col gap-1">
+          <h5 class="text-xs dark:text-neutral-400 text-neutral-800">Correo electronico</h5>
+          <h6>{{ usuario.personaJuridica?.representanteLegal?.emailRepresentante }}</h6>
+        </div>
+      </div>
+      }
+      <div class="flex items-center gap-3">
+        <i
+          class="bi bi-person-rolodex dark:bg-blue-800/50 bg-blue-400 text-white w-10 h-10 text-xl leading-10 text-center rounded-full"
+        ></i>
+        <div class="flex flex-col gap-1">
+          <h5 class="text-xs dark:text-neutral-400 text-neutral-800">Cargo</h5>
+          <h6>{{ usuario.personaJuridica?.representanteLegal?.cargoRepresentante }}</h6>
+        </div>
+      </div>
+      }
+    </div>
+    }
+  </div>
+  }
+  <div class="flex items-center justify-end w-full mt-5 gap-3 z-0">
+    <app-button
+      Label="Cerrar"
+      (Action)="closeModalInfo()"
+      [bgDefault]="true"
+      [hoverDefault]="true"
+    />
+    <app-button
+      [Label]="usuario?.estadoUsuario ? 'Dar de baja' : 'Activar perfíl'"
+      [bgColor]="usuario?.estadoUsuario ? 'bg-red-900' : 'bg-blue-700'"
+      [hoverColor]="usuario?.estadoUsuario ? 'hover:bg-red-800' : 'hover:bg-blue-600'"
+      btnClass="text-white"
+      (Action)="onToggleState(usuario?.idUsuario!)"
+    />
+  </div>
+</app-dialog-modal>

@@ -1,0 +1,419 @@
+@if(loading){
+<div class="fixed inset-0 bg-neutral-950/60 flex items-center justify-center z-50">
+  <div
+    class="bg-white dark:bg-neutral-900 px-10 py-8 rounded-2xl shadow-lg flex flex-col items-center"
+  >
+    <div
+      class="animate-spin rounded-full h-14 w-14 border-t-4 border-blue-600 border-solid mb-4"
+    ></div>
+    <p class="text-lg font-semibold text-neutral-700 dark:text-neutral-200">
+      Procesando registro...
+    </p>
+  </div>
+</div>
+}
+<main
+  class="bg-gray-100 dark:bg-neutral-950 dark:text-white w-full min-h-screen relative flex items-center justify-cente"
+>
+  <section
+    class="container mx-auto bg-white dark:bg-neutral-900 px-8 py-10 rounded-2xl shadow-lg w-full max-w-6xl relative shadow-gray-400/70 dark:shadow-gray-900"
+    animate.enter="animate-slideDownFade"
+  >
+    <h2 class="text-3xl font-bold text-center mb-8 text-neutral-700 dark:text-white">
+      Registrar usuario
+    </h2>
+    <form [formGroup]="form" (ngSubmit)="onSubmit()">
+      <div class="flex flex-col mb-8">
+        <h5 class="font-bold text-neutral-700 dark:text-neutral-400 mb-3">Datos de acceso</h5>
+        <div class="grid lg:grid-cols-3 gap-6">
+          <app-custom-select
+            label="Tipo de persona"
+            name="idTipoPersona"
+            formControlName="idTipoPersona"
+            [Required]="true"
+            [showAsterisk]="true"
+            requiredErrorMessage="Seleccione un tipo de persona"
+            [options]="lstTipoPersona"
+            (valueChanged)="onSelectTipoPersona($event)"
+            #SelectTipoPersona
+          />
+          <app-custom-text-field
+            type="email"
+            label="Correo electrónico"
+            name="email"
+            formControlName="email"
+            [Required]="true"
+            [showAsterisk]="true"
+            requiredErrorMessage="Campo obligatorio"
+            [Pattern]="patternsUtil.EMAIL"
+            patternErrorMessage="Ingrese un correo valido .Ej. example@example.com"
+            Class="lg:col-span-2"
+            #TextFieldEmail
+          />
+          <app-custom-text-field
+            label="Contraseña"
+            name="password"
+            formControlName="password"
+            type="password"
+            [Required]="true"
+            [showAsterisk]="true"
+            requiredErrorMessage="Campo obligatorio"
+            #TextFieldPassword
+          />
+
+          <app-custom-text-field
+            label="Confirmar contraseña"
+            name="confirmPassword"
+            formControlName="confirmPassword"
+            type="password"
+            [Required]="true"
+            [showAsterisk]="true"
+            requiredErrorMessage="Campo obligatorio"
+            [customValidation]="passwordMatchValidator"
+            customErrorMessage="Las contraseñas no coinciden"
+            #TextFieldConfirmPassword
+          />
+        </div>
+      </div>
+      <div class="flex flex-col mb-8" [hidden]="tipoPersona !== 1">
+        <h5 class="font-bold text-neutral-700 dark:text-neutral-400 mb-3">Datos personales</h5>
+        <div class="grid lg:grid-cols-4 grid-cols-1 gap-6">
+          <div class="grid lg:grid-cols-3 grid-cols-1 gap-6 lg:col-span-4">
+            <div class="flex gap-3 items-center">
+              <app-custom-text-field
+                label="D.N.I."
+                name="docIdentidad"
+                formControlName="docIdentidad"
+                [Required]="true"
+                [showAsterisk]="true"
+                requiredErrorMessage="El D.N.I. es obligatorio"
+                MinLength="8"
+                MaxLength="8"
+                minLengthErrorMessage="El D.N.I. debe tener 8 dígitos"
+                [Pattern]="patternsUtil.NUMBERS"
+                patternErrorMessage="El D.N.I. solo debe tener caracteres numéricos"
+                (TextValue)="onDNIValue($event)"
+                Class="w-full"
+                #TextFieldDNIPersona
+              />
+              <app-button-fab
+                Icon="bi bi-search"
+                bgColor="bg-blue-800"
+                hoverColor="hover:bg-blue-900"
+                Tooltip="Buscar"
+                [showTitle]="true"
+                (Action)="onBuscarDNI()"
+              />
+            </div>
+
+            <app-custom-text-field
+              label="R.U.C."
+              name="rucPersonaNatural"
+              formControlName="rucPersonaNatural"
+              MinLength="11"
+              MaxLength="11"
+              minLengthErrorMessage="El R.U.C. debe tener 11 dígitos"
+              [Pattern]="patternsUtil.NUMBERS"
+              patternErrorMessage="El R.U.C. solo debe tener caracteres numéricos"
+              #TextFieldRUCPersona
+            />
+          </div>
+
+          <app-custom-text-field
+            label="Nombres"
+            name="nomPersona"
+            formControlName="nomPersona"
+            [Required]="true"
+            [showAsterisk]="true"
+            requiredErrorMessage="Los nombres son obligatorios"
+            [Pattern]="patternsUtil.LETTERS_AND_SPACES"
+            patternErrorMessage="Los nombres deben tener caratecteres alfaveticos"
+            Class="lg:col-span-2"
+            #TextFieldNomPersona
+          />
+          <app-custom-text-field
+            label="Apellidos"
+            name="apePersona"
+            formControlName="apePersona"
+            [Required]="true"
+            [showAsterisk]="true"
+            requiredErrorMessage="Los apellidos son obligatorios"
+            [Pattern]="patternsUtil.LETTERS_AND_SPACES"
+            patternErrorMessage="Los apellidos deben tener caratecteres alfaveticos"
+            Class="lg:col-span-2"
+            #TextFieldApePersona
+          />
+          <app-custom-date-picker
+            label="Fecha de nacimiento"
+            name="fechaNacimiento"
+            formControlName="fechaNacimiento"
+            [Required]="true"
+            [showAsterisk]="true"
+            requiredErrorMessage="La fecha de nacimiento es obligatoria"
+            #DatePickerFechaNacimiento
+          />
+          <app-custom-text-field
+            label="Dirección"
+            name="dirPersona"
+            formControlName="dirPersona"
+            [Required]="true"
+            [showAsterisk]="true"
+            requiredErrorMessage="La dirección es obligatoria"
+            Class="lg:col-span-2"
+            #TextFieldDirPersona
+          />
+          <app-custom-text-field
+            label="Teléfono fijo"
+            name="telPersona"
+            formControlName="telPersona"
+            MinLength="6"
+            MaxLength="11"
+            minLengthErrorMessage="El teléfono debe tener al menos 6 dígitos"
+            [Pattern]="patternsUtil.NUMBERS"
+            patternErrorMessage="El teléfono solo debe tener caracteres numéricos"
+            #TextFieldTelFijoPersona
+          />
+          <app-custom-text-field
+            label="Celular"
+            name="celPersona"
+            formControlName="celPersona"
+            [Required]="true"
+            [showAsterisk]="true"
+            requiredErrorMessage="El celular es obligatorio"
+            MinLength="9"
+            MaxLength="9"
+            minLengthErrorMessage="El celular debe tener 9 dígitos"
+            [Pattern]="patternsUtil.NUMBERS"
+            patternErrorMessage="El celular solo debe tener caracteres numéricos"
+            #TextFieldCelPersona
+          />
+          <app-custom-autocomplete
+            label="Ubigeo"
+            [Required]="true"
+            [showAsterisk]="true"
+            name="distritoPersona"
+            formControlName="distritoPersona"
+            requiredErrorMessage="El ubigeo es obligatorio"
+            [options]="lstUbigeo"
+            Class="lg:col-span-2"
+            #AutocompleteDistritoPersona
+          />
+        </div>
+      </div>
+      <div class="flex flex-col mb-8" [hidden]="tipoPersona !== 2">
+        <h5 class="font-bold text-neutral-700 dark:text-neutral-400 mb-3">Datos de la empresa</h5>
+        <div class="grid lg:grid-cols-4 gap-6">
+          <div class="grid lg:grid-cols-3 gap-3 items-center lg:col-span-4">
+            <app-custom-text-field
+              label="R.U.C."
+              name="rucPersonaJuridica"
+              formControlName="rucPersonaJuridica"
+              [Required]="true"
+              [showAsterisk]="true"
+              requiredErrorMessage="El R.U.C. es obligatorio"
+              MinLength="11"
+              MaxLength="11"
+              minLengthErrorMessage="El R.U.C. debe tener 11 dígitos"
+              [Pattern]="patternsUtil.NUMBERS"
+              patternErrorMessage="El R.U.C. solo debe tener caracteres numéricos"
+              (TextValue)="onRUCValue($event)"
+              #TextFieldRUCEmpresa
+            />
+            <app-button-fab
+              Icon="bi bi-search"
+              bgColor="bg-blue-800"
+              hoverColor="hover:bg-blue-900"
+              Tooltip="Buscar"
+              [showTitle]="true"
+              (Action)="onBuscarRUC()"
+            />
+          </div>
+          <app-custom-text-field
+            label="Razón social"
+            name="razonSocial"
+            formControlName="razonSocial"
+            [Required]="true"
+            [showAsterisk]="true"
+            requiredErrorMessage="La razón social es obligatoria"
+            Class="lg:col-span-2"
+            #TextFieldRazonSocialEmpresa
+          />
+
+          <app-custom-text-field
+            label="Nombre comercial"
+            name="nomComercio"
+            formControlName="nomComercio"
+            Class="lg:col-span-2"
+            #TextFieldNomComercialEmpresa
+          />
+
+          <app-custom-text-field
+            label="Dirección fiscal"
+            name="dirLegal"
+            formControlName="dirLegal"
+            [Required]="true"
+            [showAsterisk]="true"
+            requiredErrorMessage="La dirección fiscal es obligatoria"
+            Class="lg:col-span-2"
+            #TextFieldDirFiscalEmpresa
+          />
+          <app-custom-autocomplete
+            label="Ubigeo"
+            [Required]="true"
+            [showAsterisk]="true"
+            name="distritoEmpresa"
+            formControlName="distritoEmpresa"
+            requiredErrorMessage="El ubigeo es obligatorio"
+            [options]="lstUbigeo"
+            Class="lg:col-span-2"
+            #AutocompleteDistritoEmpresa
+          />
+          <app-custom-select
+            label="Tipo de sociedad"
+            name="idTipoSociedad"
+            formControlName="idTipoSociedad"
+            [Required]="true"
+            requiredErrorMessage="El tipo de sociedad es obligatorio"
+            [showAsterisk]="true"
+            [options]="lstTipoSociedad"
+            #SelectTipoSociedad
+          />
+          <app-custom-text-field
+            label="Nro. de contacto"
+            name="telContacto"
+            formControlName="telContacto"
+            MinLength="6"
+            MaxLength="11"
+            minLengthErrorMessage="El teléfono debe tener al menos 6 dígitos"
+            [Pattern]="patternsUtil.NUMBERS"
+            patternErrorMessage="El teléfono solo debe tener caracteres numéricos"
+            #TextFieldNroContactoEmpresa
+          />
+
+          <app-custom-text-field
+            label="Sitio web"
+            name="webEmpresarial"
+            formControlName="webEmpresarial"
+            #TextFieldWebEmpresa
+            Class="lg:col-span-2"
+          />
+        </div>
+      </div>
+
+      <div class="flex flex-col mb-8" [hidden]="tipoPersona !== 2">
+        <h5 class="font-bold text-neutral-700 dark:text-neutral-400 mb-3">Representante legal</h5>
+        <div class="grid lg:grid-cols-4 gap-6" [hidden]="tipoPersona !== 2">
+          <div class="flex gap-3 items-center">
+            <app-custom-text-field
+              label="D.N.I."
+              name="docIdentidadRep"
+              formControlName="docIdentidadRep"
+              [Required]="true"
+              [showAsterisk]="true"
+              requiredErrorMessage="El D.N.I. es obligatorio"
+              MinLength="8"
+              MaxLength="8"
+              minLengthErrorMessage="El D.N.I. debe tener 8 dígitos"
+              [Pattern]="patternsUtil.NUMBERS"
+              patternErrorMessage="El D.N.I. solo debe tener caracteres numéricos"
+              Class="w-full"
+              (TextValue)="onDNIValue($event)"
+              #TextFieldDNIRepresentante
+            />
+            <app-button-fab
+              Icon="bi bi-search"
+              bgColor="bg-blue-800"
+              hoverColor="hover:bg-blue-900"
+              Tooltip="Buscar"
+              [showTitle]="true"
+              (Action)="onBuscarDNIRepresentante()"
+            />
+          </div>
+
+          <app-custom-text-field
+            label="Cargo"
+            name="cargoRepresentante"
+            formControlName="cargoRepresentante"
+            [Required]="true"
+            [showAsterisk]="true"
+            requiredErrorMessage="El cargo es obligatorio"
+            #TextFieldCargoRepresentante
+          />
+          <app-custom-text-field
+            label="Nombres"
+            name="nomRepresentante"
+            formControlName="nomRepresentante"
+            [Required]="true"
+            [showAsterisk]="true"
+            requiredErrorMessage="Los nombres son obligatorios"
+            [Pattern]="patternsUtil.LETTERS_AND_SPACES"
+            patternErrorMessage="Los nombres deben tener caratecteres alfaveticos"
+            Class="lg:col-span-2"
+            #TextFieldNomRepresentante
+          />
+          <app-custom-text-field
+            label="Apellidos"
+            name="apeRepresentante"
+            formControlName="apeRepresentante"
+            [Required]="true"
+            [showAsterisk]="true"
+            requiredErrorMessage="Los apellidos son obligatorios"
+            [Pattern]="patternsUtil.LETTERS_AND_SPACES"
+            patternErrorMessage="Los apellidos deben tener caratecteres alfaveticos"
+            Class="lg:col-span-2"
+            #TextFieldApeRepresentante
+          />
+          <app-custom-text-field
+            label="Teléfono"
+            name="celContacto"
+            formControlName="celContacto"
+            [Required]="true"
+            [showAsterisk]="true"
+            requiredErrorMessage="El teléfono es obligatorio"
+            MinLength="6"
+            MaxLength="11"
+            minLengthErrorMessage="El teléfono debe tener al menos 6 dígitos"
+            [Pattern]="patternsUtil.NUMBERS"
+            patternErrorMessage="El teléfono solo debe tener caracteres numéricos"
+            #TextFieldTelContactoRepresentante
+          />
+          <app-custom-text-field
+            label="Correo electrónico"
+            name="emailRepresentante"
+            formControlName="emailRepresentante"
+            type="email"
+            [Required]="true"
+            [showAsterisk]="true"
+            requiredErrorMessage="El correo electrónico es obligatorio"
+            [Pattern]="patternsUtil.EMAIL"
+            patternErrorMessage="Ingrese un correo valido .Ej. example@example.com"
+            #TextFieldEmailRepresentante
+          />
+        </div>
+      </div>
+      <div class="flex items-center w-full mb-5 z-0">
+        <span class="text-red-500 dark:text-red-400 font-semibold"> * Campos obligatorios</span>
+      </div>
+      <div class="items-center justify-end w-full mt-8 gap-3 z-0">
+        <app-button
+          Type="submit"
+          Label="Registrar"
+          btnClass="text-white"
+          bgColor="bg-blue-700"
+          hoverColor="hover:bg-blue-600"
+          Tooltip="Crear cuenta"
+        />
+      </div>
+
+      <div class="text-center text-sm mt-6">
+        <span class="text-neutral-600 dark:text-neutral-400">¿Ya tienes cuenta?</span>
+        <a
+          class="ml-1 text-blue-500 dark:text-blue-400 cursor-pointer hover:text-blue-400 dark:hover:text-blue-300 duration-300 ease-linear font-bold"
+          routerLink="/login"
+        >
+          Inicia sesión
+        </a>
+      </div>
+    </form>
+  </section>
+</main>

@@ -1,0 +1,307 @@
+<div class="flex lg:flex-row flex-col lg:justify-between gap-5 mb-5">
+  <div>
+    <app-page-title Title="Seguimiento" Class="mb-3" />
+  </div>
+</div>
+<div
+  class="w-full bg-white dark:bg-neutral-900 p-7 rounded-lg border dark:border-neutral-700 border-neutral-300"
+>
+  <div
+    class="w-full mb-10 lg:flex-row flex flex-col gap-x-5 items-center lg:justify-between justify-start gap-5"
+  >
+    <h3 class="text-lg font-semibold text-start">Lista de tramites</h3>
+    <div class="flex flex-col lg:flex-row gap-5 lg:w-[40%] w-full items-center justify-end">
+      <div class="w-full">
+        <app-custom-text-field
+          label="Buscar tramite..."
+          name="searchtext"
+          Icon="bi bi-search"
+          [ActionClear]="true"
+          (TextValue)="onFilterTextChange($event)"
+        />
+      </div>
+    </div>
+  </div>
+  @for (item of (lstTramites | tramite: FilterText : null).filteredData | paginate: {itemsPerPage:
+  itemsPerPage, currentPage: CurrentPage}; track $index) {
+  <div
+    class="w-full border border-neutral-300 dark:border-neutral-700 hover:border-blue-300 rounded-lg p-5 duration-300 cursor-pointer mb-4"
+    animate.enter="zoom-in-fade"
+  >
+    <div class="flex justify-between lg:flex-row flex-col mb-5 gap-2">
+      <div>
+        <div class="flex items-center mb-2">
+          <i class="bi bi-file-earmark-text text-blue-400 mr-2"></i>
+          <h3 class="text-lg font-bold">{{ item.tipoTramite }}</h3>
+        </div>
+        <div>
+          <h6 class="text-neutral-500 text-sm">
+            {{ getTiempoTranscurrido(getUltimoEncargado(item.idTramite).fecha) }}
+          </h6>
+        </div>
+      </div>
+      <div class="w-auto">
+        <p
+          class="py-1 px-3 text-xs text-white font-semibold rounded-md w-fit"
+          [ngClass]="{
+            'bg-amber-700 dark:bg-amber-600': item.etapa.idEtapa == 1,
+            'bg-sky-700 dark:bg-sky-600': item.etapa.idEtapa == 2,
+            'bg-indigo-700 dark:bg-indigo-600': item.etapa.idEtapa == 3,
+            'bg-green-700 dark:bg-green-600': item.etapa.idEtapa == 4,
+            'bg-blue-700 dark:bg-blue-600': item.etapa.idEtapa == 5,
+            'bg-emerald-700 dark:bg-emerald-600': item.etapa.idEtapa == 6,
+          }"
+        >
+          {{ item.etapa.descEtapa }}
+        </p>
+      </div>
+    </div>
+    <div class="w-full flex flex-col gap-2 mb-4">
+      <div class="flex lg:flex-row flex-col justify-between">
+        <h4 class="text-base font-semibold text-neutral-800 dark:text-neutral-200"></h4>
+        <span class="text-sm font-medium text-neutral-600 dark:text-neutral-300"></span>
+      </div>
+      <div class="w-full bg-neutral-200 dark:bg-neutral-700 rounded-full h-2 overflow-hidden">
+        <div
+          class="bg-blue-500 h-2 rounded-full transition-all duration-500 ease-in-out"
+          [style.width]="getPorcentajeAvance(item.etapa.idEtapa)"
+        ></div>
+      </div>
+    </div>
+    <app-divider Class="mb-2" />
+    <div class="w-full grid lg:grid-cols-3 grid-cols-1 gap-3 text-sm mb-2">
+      <div>
+        <span class="text-neutral-600 dark:text-neutral-400 text-xs">Interesado</span>
+
+        <p class="">
+          @if(item.usuario.personaNatural){
+          {{
+            item.usuario.personaNatural.nomPersona + ' ' + item.usuario.personaNatural.apePersona
+          }}
+
+          } @else if(item.usuario.personaJuridica){
+          {{ item.usuario.personaJuridica.razonSocial }}
+          }
+        </p>
+      </div>
+      <div>
+        <span class="text-neutral-600 dark:text-neutral-400 text-xs">Fecha de emisión</span>
+        <p class="font-semibold text-neutral-700 dark:text-neutral-300 text-sm">
+          {{ item.fechaEmision | date : 'dd/MM/yyyy' }}
+        </p>
+      </div>
+      <div>
+        <span class="text-neutral-600 dark:text-neutral-400 text-xs">Última actualización por</span>
+        <p class="font-semibold text-neutral-700 dark:text-neutral-300 text-sm">
+          {{ getUltimoEncargado(item.idTramite).nombre }}
+        </p>
+      </div>
+    </div>
+    <app-divider Class="mb-5" />
+    <div class="flex gap-5 flex-col lg:flex-row">
+      <app-button
+        Label="Ver historial completo"
+        Icon="bi bi-eye"
+        btnClass="border border-blue-500 hover:bg-blue-700 hover:text-white shadow-none"
+        (Action)="openModal(item.idTramite)"
+      />
+    </div>
+  </div>
+  }@if((lstTramites | tramite: FilterText : null).count ==0){
+  <div
+    class="w-full border border-neutral-700 hover:border-blue-300 rounded-lg p-5 duration-300 cursor-pointer mb-4"
+  >
+    <p class="text-center font-bold dark:text-neutral-400">No se encontraros datos</p>
+  </div>
+  }
+  <app-pagination
+    (pageChange)="onPageChange($event)"
+    [filteredData]="(lstTramites | tramite : FilterText : null).filteredData"
+    [itemsPerPage]="itemsPerPage"
+    [CurrentPage]="CurrentPage"
+  />
+</div>
+<app-dialog-modal TitleModal="Seguimiento del tramite" Size="max-w-xl" #DialogModalInfoSeguimiento>
+  @if(tramiteSeleccionado){
+  <div class="w-full flex lg:flex-row flex-col gap-x-10 gap-3 justify-between mb-5">
+    <div class="w-full">
+      <h4 class="font-semibold text-lg">{{ tramiteSeleccionado.tipoTramite }}</h4>
+      <div class="w-full">
+        <span class="text-neutral-600 dark:text-neutral-400 text-sm">{{
+          tramiteSeleccionado.descTramite
+        }}</span>
+      </div>
+    </div>
+
+    <div class="w-auto whitespace-nowrap">
+      <p
+        class="py-1 px-3 text-xs text-white font-semibold rounded-md w-fit"
+        [ngClass]="{
+            'bg-amber-700 dark:bg-amber-600': tramiteSeleccionado.etapa.idEtapa == 1,
+            'bg-sky-700 dark:bg-sky-600': tramiteSeleccionado.etapa.idEtapa == 2,
+            'bg-indigo-700 dark:bg-indigo-600': tramiteSeleccionado.etapa.idEtapa == 3,
+            'bg-green-700 dark:bg-green-600': tramiteSeleccionado.etapa.idEtapa == 4,
+            'bg-blue-700 dark:bg-blue-600': tramiteSeleccionado.etapa.idEtapa == 5,
+            'bg-emerald-700 dark:bg-emerald-600': tramiteSeleccionado.etapa.idEtapa == 6,
+          }"
+      >
+        {{ tramiteSeleccionado.etapa.descEtapa }}
+      </p>
+    </div>
+  </div>
+
+  <div class="grid lg:grid-cols-2 grid-cols-1 gap-2 w-full text-sm mb-5">
+    <div class="flex items-center gap-3">
+      <i
+        class="dark:bg-blue-800/50 bg-blue-400 text-white w-10 h-10 text-xl leading-10 text-center rounded-full"
+        [ngClass]="{
+          'bi bi-person': tramiteSeleccionado.usuario.personaNatural,
+          'bi bi-building': tramiteSeleccionado.usuario.personaJuridica
+        }"
+      ></i>
+      <div class="flex flex-col gap-1">
+        <h5 class="text-xs dark:text-neutral-400 text-neutral-800">Interesado</h5>
+        <h6>
+          @if(tramiteSeleccionado.usuario.personaNatural){
+          {{
+            tramiteSeleccionado.usuario.personaNatural.nomPersona +
+              ' ' +
+              tramiteSeleccionado.usuario.personaNatural.apePersona
+          }}
+
+          } @else if(tramiteSeleccionado.usuario.personaJuridica){
+          {{ tramiteSeleccionado.usuario.personaJuridica.razonSocial }}
+          }
+        </h6>
+      </div>
+    </div>
+    <div class="flex items-center gap-3">
+      <i
+        class="bi bi-calendar dark:bg-blue-800/50 bg-blue-400 text-white w-10 h-10 text-xl leading-10 text-center rounded-full"
+      ></i>
+      <div class="flex flex-col gap-1">
+        <h5 class="text-xs dark:text-neutral-400 text-neutral-800">Fecha de inicio</h5>
+        <h6>{{ tramiteSeleccionado.fechaEmision | date : 'dd/MM/yyyy' }}</h6>
+      </div>
+    </div>
+    <div class="flex items-center gap-3">
+      <i
+        class="bi bi-clock dark:bg-blue-800/50 bg-blue-400 text-white w-10 h-10 text-xl leading-10 text-center rounded-full"
+      ></i>
+      <div class="flex flex-col gap-1">
+        <h5 class="text-xs dark:text-neutral-400 text-neutral-800">Fecha limite</h5>
+        <h6>{{ tramiteSeleccionado.fechaLimite | date : 'dd/MM/yyyy' }}</h6>
+      </div>
+    </div>
+    <div class="flex items-center gap-3">
+      <i
+        class="bi bi-clock-history dark:bg-blue-800/50 bg-blue-400 text-white w-10 h-10 text-xl leading-10 text-center rounded-full"
+      ></i>
+      <div class="flex flex-col gap-1">
+        <h5 class="text-xs dark:text-neutral-400 text-neutral-800">Ultima actualización</h5>
+        <h6>
+          {{ getTiempoTranscurrido(getUltimoEncargado(tramiteSeleccionado.idTramite).fecha) }}
+        </h6>
+      </div>
+    </div>
+  </div>
+  <div class="w-full">
+    <h4 class="text-sm font-semibold mb-4">Historial de Etapas</h4>
+
+    <div class="relative flex flex-col gap-5">
+      <div
+        class="absolute left-8 top-[100px] bottom-0 w-[2px] bg-neutral-300 dark:bg-neutral-800"
+      ></div>
+      @for (etapa of lstEtapas; track $index) {
+      <div
+        class="relative flex items-center justify-start border p-5 rounded-lg transition-all duration-300 dark:bg-neutral-900 bg-white"
+        [ngClass]="{
+          'border-blue-400 shadow-lg shadow-blue-700/20 dark:border-blue-500 dark:shadow-blue-500/50 ':
+            etapa.idEtapa === tramiteSeleccionado.etapa.idEtapa &&
+            etapa.idEtapa !== lstEtapas[lstEtapas.length - 1].idEtapa,
+          'border-green-400 shadow-md shadow-green-300/20 dark:border-green-500 dark:shadow-green-500/30 ':
+            etapa.idEtapa === lstEtapas[lstEtapas.length - 1].idEtapa &&
+            tramiteSeleccionado.etapa.idEtapa === lstEtapas[lstEtapas.length - 1].idEtapa,
+          'border-neutral-300 dark:border-neutral-800':
+            etapa.idEtapa !== tramiteSeleccionado.etapa.idEtapa
+        }"
+      >
+        <!-- Icono de etapa -->
+        <div
+          class="relative w-15 h-15 flex items-center justify-center rounded-full mr-5 transition-all duration-300"
+          [ngClass]="{
+            'bg-green-100 dark:bg-green-900/40': etapa.idEtapa < tramiteSeleccionado.etapa.idEtapa,
+            'bg-blue-100 dark:bg-blue-900/40':
+              etapa.idEtapa === tramiteSeleccionado.etapa.idEtapa &&
+              etapa.idEtapa !== lstEtapas[lstEtapas.length - 1].idEtapa,
+            'ring-4 ring-green-300 dark:ring-green-500/50 bg-green-200 dark:bg-green-800':
+              etapa.idEtapa === lstEtapas[lstEtapas.length - 1].idEtapa &&
+              tramiteSeleccionado.etapa.idEtapa === lstEtapas[lstEtapas.length - 1].idEtapa,
+            'opacity-50 bg-neutral-200 dark:bg-neutral-800':
+              etapa.idEtapa > tramiteSeleccionado.etapa.idEtapa
+          }"
+        >
+          <i [class]="getIconoEtapa(etapa.idEtapa) + ' text-2xl '"></i>
+        </div>
+
+        <!-- Detalles de la etapa -->
+        <div class="flex flex-col gap-2 justify-start">
+          <div class="flex gap-2 items-center">
+            <label
+              [for]="'etapa' + etapa.idEtapa"
+              class="font-semibold text-neutral-800 dark:text-neutral-200"
+              >{{ etapa.descEtapa }}</label
+            >
+          </div>
+
+          <!-- Estado visual -->
+          <div
+            class="flex w-fit px-2 py-1 rounded-lg items-center gap-1 text-sm"
+            [ngClass]="{
+              'bg-green-200 text-green-800 dark:bg-green-700 dark:text-green-200':
+                etapa.idEtapa < tramiteSeleccionado.etapa.idEtapa,
+              'bg-blue-200 text-blue-800 animate-pulse dark:bg-blue-700 dark:text-white':
+                etapa.idEtapa === tramiteSeleccionado.etapa.idEtapa &&
+                etapa.idEtapa !== lstEtapas[lstEtapas.length - 1].idEtapa,
+              'bg-green-300 text-green-700 dark:bg-green-800 dark:text-green-300':
+                etapa.idEtapa === tramiteSeleccionado.etapa.idEtapa &&
+                etapa.idEtapa === lstEtapas[lstEtapas.length - 1].idEtapa,
+              'bg-neutral-200 text-neutral-700 dark:bg-neutral-700 dark:text-neutral-300':
+                etapa.idEtapa > tramiteSeleccionado.etapa.idEtapa
+            }"
+          >
+            <i
+              [class]="
+                etapa.idEtapa < tramiteSeleccionado.etapa.idEtapa
+                  ? 'bi bi-check2-circle'
+                  : etapa.idEtapa === tramiteSeleccionado.etapa.idEtapa &&
+                    etapa.idEtapa === lstEtapas[lstEtapas.length - 1].idEtapa
+                  ? 'bi bi-check-circle-fill'
+                  : etapa.idEtapa === tramiteSeleccionado.etapa.idEtapa
+                  ? 'bi bi-hourglass-split'
+                  : 'bi bi-clock'
+              "
+            ></i>
+            <p>
+              {{
+                etapa.idEtapa < tramiteSeleccionado.etapa.idEtapa
+                  ? 'Completado'
+                  : etapa.idEtapa === tramiteSeleccionado.etapa.idEtapa &&
+                    etapa.idEtapa === lstEtapas[lstEtapas.length - 1].idEtapa
+                  ? 'Finalizado'
+                  : etapa.idEtapa === tramiteSeleccionado.etapa.idEtapa
+                  ? 'En progreso'
+                  : 'Pendiente'
+              }}
+            </p>
+          </div>
+        </div>
+      </div>
+      }
+    </div>
+  </div>
+  }
+  <div class="flex items-center justify-end w-full mt-5 gap-3 z-0">
+    <app-button Label="Cerrar" (Action)="closeModal()" [bgDefault]="true" [hoverDefault]="true" />
+  </div>
+</app-dialog-modal>

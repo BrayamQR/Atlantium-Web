@@ -1,0 +1,1613 @@
+<div class="lg:flex block gap-5 lg:justify-between items-center text-center mb-5">
+  <div class="text-start">
+    <app-page-title Title="Tramites" Class="mb-3" />
+  </div>
+
+  <app-button
+    Icon="bi-plus-lg"
+    btnClass="font-semibold text-white"
+    bgColor="bg-blue-500"
+    hoverColor="hover:bg-blue-600"
+    Label="Nuevo Tramite"
+    (Action)="openModal()"
+  />
+</div>
+
+<div
+  class="w-full bg-white dark:bg-neutral-900 p-7 rounded-lg border dark:border-neutral-700 border-neutral-300"
+>
+  <div
+    class="w-full mb-10 lg:flex-row flex flex-col gap-x-5 items-center lg:justify-between justify-start gap-5"
+  >
+    <h3 class="text-lg font-semibold text-start">Lista de tramites</h3>
+    <div class="flex flex-col lg:flex-row gap-5 lg:w-[80%] w-full items-center">
+      <div class="w-full">
+        <app-custom-text-field
+          label="Buscar tramite..."
+          name="searchtext"
+          Icon="bi bi-search"
+          [ActionClear]="true"
+          (TextValue)="onFilterTextChange($event)"
+          #TextFieldSearchText
+        />
+      </div>
+      <div class="lg:w-[50%] w-full">
+        <app-custom-select
+          label="Etapa"
+          name="searchSelect"
+          [options]="lstCategorias"
+          (valueChanged)="onEtapaChange($event)"
+          #SelectCategorias
+        />
+      </div>
+      <app-button
+        Label="Quitar filtros"
+        Icon="bi bi-funnel"
+        class="w-full lg:w-auto"
+        [bgDefault]="true"
+        [hoverDefault]="true"
+        (Action)="onCleanFilters()"
+      />
+    </div>
+  </div>
+  @for (item of (lstTramites | tramite: FilterText : filtroCategoria).filteredData | paginate:
+  {itemsPerPage: itemsPerPage, currentPage: CurrentPage}; track $index) {
+  <div
+    class="w-full border border-neutral-300 dark:border-neutral-700 hover:border-blue-300 rounded-lg p-5 duration-300 cursor-pointer mb-4"
+    animate.enter="zoom-in-fade"
+  >
+    <div class="flex justify-between lg:flex-row flex-col mb-5 gap-2">
+      <div>
+        <div class="flex items-center mb-2">
+          <i class="bi bi-file-earmark-text text-blue-400 mr-2"></i>
+          <h3 class="text-lg font-bold">
+            {{ item.tipoTramite }}
+          </h3>
+        </div>
+        <h6 class="text-neutral-500 text-sm">{{ item.descTramite }}</h6>
+      </div>
+      <div class="w-auto">
+        <p
+          class="py-1 px-3 text-xs text-white font-semibold rounded-md w-fit"
+          [ngClass]="{
+            'bg-amber-700 dark:bg-amber-600': item.etapa.idEtapa == 1,
+            'bg-sky-700 dark:bg-sky-600': item.etapa.idEtapa == 2,
+            'bg-indigo-700 dark:bg-indigo-600': item.etapa.idEtapa == 3,
+            'bg-green-700 dark:bg-green-600': item.etapa.idEtapa == 4,
+            'bg-blue-700 dark:bg-blue-600': item.etapa.idEtapa == 5,
+            'bg-emerald-700 dark:bg-emerald-600': item.etapa.idEtapa == 6,
+          }"
+        >
+          {{ item.etapa.descEtapa }}
+        </p>
+      </div>
+    </div>
+
+    <app-divider Class="mb-2" />
+    <div class="w-full grid lg:grid-cols-3 grid-cols-1 gap-3 text-sm mb-2">
+      <div>
+        <span class="text-neutral-600 dark:text-neutral-400 text-xs">Interesado</span>
+
+        <p class="">
+          @if(item.usuario.personaNatural){
+          {{
+            item.usuario.personaNatural.nomPersona + ' ' + item.usuario.personaNatural.apePersona
+          }}
+
+          } @else if(item.usuario.personaJuridica){
+          {{ item.usuario.personaJuridica.razonSocial }}
+          }
+        </p>
+      </div>
+      <div>
+        <span class="text-neutral-600 dark:text-neutral-400 text-xs">Fecha de emisión</span>
+        <p class="font-semibold text-neutral-700 dark:text-neutral-300 text-sm">
+          {{ item.fechaEmision | date : 'dd/MM/yyyy' }}
+        </p>
+      </div>
+      <div>
+        <span class="text-neutral-600 dark:text-neutral-400 text-xs">Fecha limite</span>
+        <p class="font-semibold text-neutral-700 dark:text-neutral-300 text-sm">
+          {{ item.fechaLimite | date : 'dd/MM/yyyy' }}
+        </p>
+      </div>
+    </div>
+    <app-divider Class="mb-5" />
+    <div class="flex flex-wrap gap-5 flex-col lg:flex-row">
+      <app-button
+        Label="Ver detalles"
+        Icon="bi bi-eye"
+        btnClass="border border-blue-500 hover:bg-blue-700 hover:text-white shadow-none"
+        (Action)="openModalInfo(item.idTramite)"
+      />
+      @if(idPefil == varAdministrador){
+      <app-button
+        Label="Asignar responsable"
+        Icon="bi bi-person-check"
+        btnClass="border border-violet-800 hover:bg-violet-950 hover:text-white shadow-none"
+        (Action)="openModalAsignar(item.idTramite)"
+      />
+      <app-button
+        Label="Asignar pago"
+        Icon="bi bi-coin"
+        btnClass="border border-green-600 hover:bg-green-800 hover:text-white shadow-none"
+        (Action)="openModalPago(item.idTramite)"
+      />
+      }
+      <app-button
+        Label="Historial"
+        Icon="bi bi-clock"
+        btnClass="border border-sky-700 hover:bg-sky-950 hover:text-white shadow-none"
+        (Action)="openModalHistorialCambios(item.idTramite)"
+      />
+      @if(idPefil == varAdministrador){
+      <app-button
+        Label="Cambiar etapa"
+        Icon="bi bi-clipboard2-data"
+        btnClass="border border-amber-700 hover:bg-amber-950 hover:text-white shadow-none"
+        (Action)="openModalEtapa(item.idTramite)"
+      />} @if(item.usuario.idUsuario == idUsuario){
+      <app-button
+        Label="Eliminar"
+        Icon="bi bi-trash3"
+        btnClass="border border-red-700 hover:bg-red-950 hover:text-white shadow-none"
+        (Action)="onDelete(item.idTramite)"
+      />
+      }
+    </div>
+  </div>
+  } @if((lstTramites | tramite: FilterText : filtroCategoria).count ==0){
+  <div
+    class="w-full border border-neutral-700 hover:border-blue-300 rounded-lg p-5 duration-300 cursor-pointer mb-4"
+  >
+    <p class="text-center font-bold dark:text-neutral-400">No se encontraros datos</p>
+  </div>
+  }
+  <app-pagination
+    (pageChange)="onPageChange($event)"
+    [filteredData]="(lstTramites | tramite : FilterText : filtroCategoria).filteredData"
+    [itemsPerPage]="itemsPerPage"
+    [CurrentPage]="CurrentPage"
+  />
+</div>
+
+<app-dialog-modal TitleModal="Nuevo Trámite" Size="max-w-lg" #DialogModalNuevoTramite>
+  <form [formGroup]="form" (ngSubmit)="onSubmit()">
+    <section class="space-y-4">
+      <app-custom-text-field
+        label="Tipo de tramite"
+        Class="mb-6"
+        name="tipoTramite"
+        formControlName="tipoTramite"
+        [Required]="true"
+        requiredErrorMessage="El tipo de tramite es obligatorio"
+        [showAsterisk]="true"
+        #TextFieldTipoTramite
+      />
+      <app-custom-textarea-field
+        label="Descripción"
+        name="descTramite"
+        formControlName="descTramite"
+        [Required]="true"
+        requiredErrorMessage="La descripcion es obligatoria"
+        [showAsterisk]="true"
+        Class="mb-6"
+        #TextAreaFieldDescripcion
+      />
+      <app-panel TitlePanel="Archivos anexos" titleClass="text-neutral-400" Class="mb-6">
+        <app-custom-input-file Class="" (filesChange)="onFilesChange($event)" #InputFileTramite>
+          <i class="bi bi-cloud-upload text-4xl mb-2"></i>
+          <p><span class="font-semibold">Haz clic para subir</span> o arrastra tus archivos aquí</p>
+          <p class="text-xs">
+            Formatos permitidos: <strong>PDF, JPG, PNG</strong><br />
+            Tamaño máximo: <strong>10 MB por archivo</strong>
+          </p>
+        </app-custom-input-file>
+      </app-panel>
+      <app-custom-textarea-field
+        label="Comentarios"
+        name="descComentario"
+        formControlName="descComentario"
+        Class="mb-2"
+        #TextAreaFieldComentario
+      />
+      <app-button
+        Label="Agregar"
+        btnClass="mb-6 text-white"
+        bgColor="bg-green-900"
+        hoverColor="hover:bg-green-800"
+        (Action)="agregarComentario()"
+      />
+      @if(comentarios.length > 0){
+      <div
+        class="mb-6 max-h-60 overflow-y-auto overflow-x-hidden w-full space-y-3 scrollbar-thin scrollbar-track-neutral-100 dark:scrollbar-track-neutral-800 scrollbar-thumb-neutral-400"
+      >
+        @for (item of comentarios; track $index) {
+        <div
+          class="p-3 rounded-lg bg-green-400/10 dark:bg-green-500/20 flex justify-between items-center gap-5 w-full"
+        >
+          <div class="flex-1 min-w-0">
+            <p class="text-sm whitespace-wrap break-words">
+              {{ item.texto }}
+            </p>
+          </div>
+          <app-button-fab
+            Tooltip="Eliminar"
+            [showTitle]="true"
+            Icon="bi bi-trash-fill"
+            bgColor="bg-red-800"
+            hoverColor="hover:bg-red-700"
+            btnClass="text-white shrink-0"
+            (Action)="eliminarComentario($index)"
+          />
+        </div>
+        }
+      </div>
+      }
+    </section>
+    <div class="flex items-center w-full mb-5 z-0">
+      <span class="text-red-500 dark:text-red-400 font-semibold"> * Campos obligatorios</span>
+    </div>
+    <div class="flex items-center justify-end w-full mt-5 gap-3 z-0">
+      <app-button
+        Label="Cancelar"
+        (Action)="closeModal()"
+        [bgDefault]="true"
+        [hoverDefault]="true"
+      />
+      <app-button
+        Label="Enviar"
+        btnClass="text-white"
+        bgColor="bg-blue-700"
+        hoverColor="hover:bg-blue-600"
+        Type="submit"
+      />
+    </div>
+  </form>
+</app-dialog-modal>
+
+<app-dialog-modal TitleModal="Detalles del Trámite" Size="max-w-6xl" #DialogModalInfoTramite>
+  @if (tramite){
+  <div class="flex justify-between items-center mb-3">
+    <div>
+      <h3 class="font-bold text-xl">{{ tramite.tipoTramite }}</h3>
+      <span class="dark:text-neutral-400 text-neutral-600">{{ tramite.descTramite }}</span>
+    </div>
+  </div>
+  <div class="grid lg:grid-cols-2 grid-cols-1 gap-5 mb-3">
+    <div class="flex flex-col gap-3">
+      <div class="flex gap-3 items-center">
+        <div
+          class="w-10 h-10 dark:bg-blue-800/50 bg-blue-400 items-center justify-center flex rounded-full"
+        >
+          <i
+            class="text-xl text-white"
+            [ngClass]="[
+              tramite.usuario.idTipoPersona == 1
+                ? 'bi bi-file-person-fill'
+                : tramite.usuario.idTipoPersona == 2
+                ? 'bi bi-building-fill'
+                : ''
+            ]"
+          ></i>
+        </div>
+        <div class="flex flex-col">
+          <h6 class="text-sm dark:text-neutral-400 text-neutral-600">Solicitante</h6>
+          <h3 class="text-md">
+            @if(tramite.usuario.personaNatural){
+            {{
+              tramite.usuario.personaNatural.nomPersona +
+                ' ' +
+                tramite.usuario.personaNatural.apePersona
+            }}
+            } @else if(tramite.usuario.personaJuridica){
+            {{ tramite.usuario.personaJuridica.razonSocial }}
+            }
+          </h3>
+        </div>
+      </div>
+      <div class="flex gap-3 items-center">
+        <div
+          class="w-10 h-10 dark:bg-blue-800/50 bg-blue-400 items-center justify-center flex rounded-full"
+        >
+          <i class="bi bi-calendar-fill text-xl text-white"></i>
+        </div>
+        <div class="flex flex-col">
+          <h6 class="text-sm dark:text-neutral-400 text-neutral-600">Fecha de emisión</h6>
+          <h3 class="text-md">
+            {{ tramite.fechaEmision | date : 'dd/MM/yyyy' }}
+          </h3>
+        </div>
+      </div>
+      <div class="flex gap-3 items-center">
+        <div
+          class="w-10 h-10 dark:bg-blue-800/50 bg-blue-400 items-center justify-center flex rounded-full"
+        >
+          <i class="bi bi-clock-fill text-xl text-white"></i>
+        </div>
+        <div class="flex flex-col">
+          <h6 class="text-sm dark:text-neutral-400 text-neutral-600">Fecha limite</h6>
+          <h3 class="text-md">
+            {{ tramite.fechaLimite | date : 'dd/MM/yyyy' }}
+          </h3>
+        </div>
+      </div>
+    </div>
+    <div class="flex flex-col gap-5">
+      <div
+        class="flex w-full bg-green-300/20 dark:bg-green-700/20 border border-green-200 dark:border-green-700 p-5 rounded-xl shadow-lg"
+      >
+        <div class="flex flex-col gap-3 w-full">
+          <span class="text-md font-semibold">Profesionales asignados</span>
+          <div class="flex flex-col gap-3 items-center w-full">
+            @for (item of tramite.encargado; track $index) {
+            <div class="flex gap-3 items-center shadow-xl justify-between w-full p-3 rounded-lg">
+              <div class="flex gap-3 items-center">
+                <div
+                  class="w-10 h-10 dark:bg-green-700/50 bg-green-800 items-center justify-center flex rounded-full"
+                >
+                  <i class="bi bi-person-badge text-lg text-white"></i>
+                </div>
+                <div class="flex flex-col">
+                  <span class="text-xs dark:text-neutral-400 text-neutral-600">{{
+                    item.usuario.personaNatural?.espeProfesional
+                  }}</span>
+                  <h4 class="text-sm">
+                    {{
+                      item.usuario.personaNatural?.nomPersona +
+                        ' ' +
+                        item.usuario.personaNatural?.apePersona
+                    }}
+                  </h4>
+                </div>
+              </div>
+
+              <div class="ml-5 flex gap-3">
+                @if(idUsuario !== item.usuario.idUsuario){
+                <app-button-fab
+                  Tooltip="Información"
+                  [showTitle]="true"
+                  bgColor="bg-blue-700/80 dark:bg-blue-500"
+                  Icon="bi bi-info-lg"
+                  btnClass="text-white"
+                  (Action)="openModalInfoUsuario(item.usuario.idUsuario)"
+                />
+                <app-button-fab
+                  Tooltip="Enviar mensaje"
+                  [showTitle]="true"
+                  bgColor="bg-sky-700/80 dark:bg-sky-700"
+                  Icon="bi bi-chat-dots"
+                  btnClass="text-white"
+                  (Action)="goToChatConUsuario(item.usuario.idUsuario)"
+                />
+                }
+              </div>
+            </div>
+
+            } @if(tramite.encargado?.length == 0){
+            <span class="text-neutral-400">No se asigaron responsables</span>
+            }
+          </div>
+        </div>
+      </div>
+      <div
+        class="flex w-full bg-blue-300/20 dark:bg-blue-700/20 border border-blue-200 dark:border-blue-700 p-5 rounded-xl shadow-lg"
+      >
+        <div class="flex flex-col gap-3">
+          <span class="text-md font-semibold">Etapa actual</span>
+          <div class="flex gap-3 items-center">
+            <div
+              class="w-10 h-10 dark:bg-blue-700/50 bg-blue-800 items-center justify-center flex rounded-full"
+            >
+              <i class="bi bi-clipboard2-check-fill text-lg text-white"></i>
+            </div>
+            <div class="flex flex-col">
+              {{ tramite.etapa.descEtapa }}
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="flex flex-col gap-3 mb-5">
+    <div class="flex gap-2 items-center">
+      <i class="bi bi-file-earmark-text text-neutral-400"></i>
+      <h4 class="font-semibold">Archivos anexos</h4>
+    </div>
+    <div class="flex flex-wrap gap-5">
+      @for (item of tramite.archivos; track $index) {
+      <div
+        class="flex items-center justify-between gap-3 dark:bg-neutral-800 bg-neutral-200 hover:bg-neutral-100 p-2 cursor-pointer rounded-lg overflow-hidden max-w-80 w-full dark:hover:bg-neutral-700 duration-300 ease-linear"
+        (click)="verArchivo(item.rutaArchivo)"
+      >
+        <!-- Contenedor izquierdo -->
+        <div class="flex items-center gap-3 min-w-0 flex-1 overflow-hidden">
+          <i
+            class="bi bi-file-earmark-text-fill w-8 h-8 rounded-full text-center bg-neutral-300 dark:bg-neutral-600 leading-8"
+          ></i>
+          <p class="truncate text-sm flex-1">
+            {{ item.nombreArchivo }}
+          </p>
+        </div>
+
+        <!-- Botón derecho -->
+        <div class="shrink-0 ml-2" (click)="$event.stopPropagation()">
+          @if(tramite.usuario.idUsuario == idUsuario){
+          <div class="shrink-0 ml-2" (click)="$event.stopPropagation()">
+            <app-button-fab
+              Tooltip="Eliminar"
+              Icon="bi bi-trash3-fill"
+              [showTitle]="true"
+              bgColor="bg-red-800"
+              hoverColor="hover:bg-red-700"
+              btnClass="text-white"
+              (Action)="onDeleteFile(item.idArchivo, item.idTramite!)"
+            />
+          </div>
+          }
+        </div>
+      </div>
+      } @if(tramite.archivos?.length == 0){
+      <span class="text-neutral-400">No se cargaron archivos</span>
+      }
+    </div>
+  </div>
+  <div class="flex flex-col gap-3 mb-5 w-full">
+    <div class="flex lg:flex-row flex-col gap-5 lg:items-center mb-3">
+      <div class="flex gap-2">
+        <i class="bi bi-file-earmark-text text-neutral-400"></i>
+        <h4 class="font-semibold">Solicitudes y cambios</h4>
+      </div>
+
+      <app-button
+        Label="Agregar"
+        Icon="bi bi-plus-lg"
+        bgColor="bg-blue-700"
+        hoverColor="hover:bg-blue-800"
+        Class="text-white"
+        (Action)="openModalAgregarSolicitud(tramite.idTramite)"
+      />
+    </div>
+    <div class="flex flex-wrap gap-5 w-full justify-between">
+      @for (item of tramite.solicitud; track $index) {
+      <div class="flex flex-col gap-3 max-w-82 w-full rounded-xl shadow-lg p-5 dark:bg-neutral-950">
+        <div class="flex gap-3 items-center">
+          <div
+            class="flex w-10 h-10 items-center justify-center dark:bg-blue-700/50 bg-blue-800 rounded-full"
+          >
+            <i class="bi bi-person text-white text-xl"></i>
+          </div>
+          <div class="flex flex-col">
+            <span class="font-semibold text-md">
+              @if(item.usuario.personaNatural){
+              {{
+                item.usuario.personaNatural.nomPersona +
+                  ' ' +
+                  item.usuario.personaNatural.apePersona
+              }}
+              }@else if(item.usuario.personaJuridica){
+              {{ item.usuario.personaJuridica.razonSocial }}
+              }
+            </span>
+            <span class="font-semibold text-xs text-neutral-400">{{
+              item.fechaEmision | date : 'dd/MM/yyyy hh:mm a'
+            }}</span>
+          </div>
+        </div>
+        <div class="flex flex-col gap-2 p-3 rounded-lg">
+          <span class="font-bold text-green-900 dark:text-green-500">{{
+            item.asuntoSolicitud
+          }}</span>
+          <span class="text-justify text-sm dark:text-neutral-300 text-neutral-700">{{
+            item.descSolicitud
+          }}</span>
+        </div>
+
+        <div>
+          @for (archSoli of item.archivos; track $index) {
+          <div
+            class="flex items-center justify-between gap-3 dark:bg-neutral-900 bg-neutral-200 hover:bg-neutral-100 p-2 cursor-pointer rounded-lg overflow-hidden w-full dark:hover:bg-neutral-800 duration-300 ease-linear"
+            (click)="verArchivo(archSoli.rutaArchivo)"
+          >
+            <div class="flex items-center gap-3 min-w-0 overflow-hidden">
+              <i
+                class="flex w-8 h-8 bg-neutral-300 dark:bg-neutral-600 leading-8 items-center justify-center shrink-0 bi bi-file-earmark-text-fill rounded-full"
+              ></i>
+              <p class="truncate text-sm">
+                {{ archSoli.nombreArchivo }}
+              </p>
+            </div>
+          </div>
+          }
+        </div>
+      </div>
+      } @if(tramite.solicitud?.length == 0){
+      <span class="text-neutral-400">No se encontraron solicitudes o cambios</span>
+      }
+    </div>
+  </div>
+
+  <div class="flex flex-col gap-3 mb-5">
+    <div class="flex gap-2 items-center">
+      <i class="bi bi-currency-dollar text-neutral-400"></i>
+      <h4 class="font-semibold">Monto a pagar</h4>
+    </div>
+    @if(tramite.pago){
+    <div
+      class="flex flex-col p-5 gap-1 border rounded-xl"
+      [ngClass]="{
+        'bg-amber-100 dark:bg-amber-800/30 border-amber-600 dark:border-amber-700':
+          tramite.pago.estadoPago.idEstadoPago == 1,
+        'bg-green-100 dark:bg-green-800/30 border-green-600 dark:border-green-700':
+          tramite.pago.estadoPago.idEstadoPago == 2
+      }"
+    >
+      <div class="flex gap-4 items-center">
+        <span
+          class="font-bold text-xl"
+          [ngClass]="{
+            'text-amber-950 dark:text-amber-500': tramite.pago.estadoPago.idEstadoPago == 1,
+            'text-green-950 dark:text-green-500': tramite.pago.estadoPago.idEstadoPago == 2
+          }"
+          >S/. {{ tramite.pago.montoPago | number : '1.2-2' }}</span
+        >
+        <div
+          class="flex items-center gap-2 text-xs py-1 px-2 font-semibold rounded-lg"
+          [ngClass]="{
+            'bg-yellow-300 dark:bg-yellow-500 text-amber-900 dark:text-amber-950':
+              tramite.pago.estadoPago.idEstadoPago == 1,
+            'bg-emerald-300 dark:bg-emerald-500 text-green-900 dark:text-green-950':
+              tramite.pago.estadoPago.idEstadoPago == 2
+          }"
+        >
+          <i
+            [ngClass]="
+          {
+            'bi bi-clock':
+              tramite.pago.estadoPago.idEstadoPago == 1,
+              'bi bi-check2-circle':
+              tramite.pago.estadoPago.idEstadoPago == 2,
+          }
+          "
+          ></i>
+          <span>{{ tramite.pago.estadoPago.nomEstadoPago }}</span>
+        </div>
+      </div>
+
+      <span
+        class="text-xs mb-5"
+        [ngClass]="{
+          'text-amber-600 dark:text-amber-600': tramite.pago.estadoPago.idEstadoPago == 1,
+          'text-green-800 dark:text-green-600': tramite.pago.estadoPago.idEstadoPago == 2
+        }"
+        >Monto asignado el {{ tramite.pago.fechaCreacion | date : 'dd/MM/yyyy hh:mm a' }}</span
+      >
+      <div class="flex flex-col text-sm mb-3">
+        <div class="flex gap-2 font-semibold">
+          <i class="bi bi-clipboard-check"></i>
+          <span
+            [ngClass]="{
+              'text-amber-700 dark:text-amber-500': tramite.pago.estadoPago.idEstadoPago == 1,
+              'text-green-900 dark:text-green-500': tramite.pago.estadoPago.idEstadoPago == 2
+            }"
+            >Justificación</span
+          >
+        </div>
+        <span
+          class=""
+          [ngClass]="{
+            'text-amber-900 dark:text-amber-600': tramite.pago.estadoPago.idEstadoPago == 1,
+            'text-green-700 dark:text-green-600': tramite.pago.estadoPago.idEstadoPago == 2
+          }"
+          >{{ tramite.pago.descPago }}</span
+        >
+      </div>
+      <div
+        class="flex border-b"
+        [ngClass]="{
+          'border-amber-600': tramite.pago.estadoPago.idEstadoPago == 1,
+          'border-green-600': tramite.pago.estadoPago.idEstadoPago == 2
+        }"
+      ></div>
+      <div>
+        <span
+          class="text-sm"
+          [ngClass]="{
+            'text-amber-800 dark:text-amber-600': tramite.pago.estadoPago.idEstadoPago == 1,
+            'text-green-800 dark:text-green-600': tramite.pago.estadoPago.idEstadoPago == 2
+          }"
+        >
+          @if(tramite.pago.estadoPago.idEstadoPago == 1){
+          {{ 'El pago está pendiente de abonar por parte del cliente.' }}
+          } @else if(tramite.pago.estadoPago.idEstadoPago == 2){
+          {{ 'El pago fue abonado exitosamente' }}
+          }
+        </span>
+      </div>
+    </div>
+    }
+  </div>
+  <div class="grid lg:grid-cols-2 gap-5 mb-3">
+    <div class="flex flex-col gap-4">
+      <div class="flex gap-2 items-center">
+        <i class="bi bi-chat-left text-neutral-400"></i>
+        <h4 class="font-semibold">Comentarios</h4>
+        <span class="bg-blue-600 rounded-full px-4 py-1 text-sm text-white">
+          {{ tramite.comentario?.length }}</span
+        >
+      </div>
+      <div
+        class="flex flex-col gap-3 mb-3 max-h-90 overflow-hidden overflow-y-auto scrollbar-thin scrollbar-track-neutral-100 dark:scrollbar-track-neutral-800 scrollbar-thumb-neutral-400"
+      >
+        @for (item of tramite.comentario; track $index) {
+        <div class="flex flex-col gap-2 w-full bg-blue-300/20 dark:bg-blue-700/20 p-5 rounded-xl">
+          <div>
+            <div class="flex gap-3 items-center">
+              <div
+                class="flex w-10 h-10 items-center justify-center dark:bg-blue-700/50 bg-blue-800 rounded-full"
+              >
+                <i class="bi bi-person text-white text-xl"></i>
+              </div>
+              <div class="flex flex-col">
+                <span class="font-semibold text-md">
+                  @if(item.usuario.personaNatural){
+                  {{
+                    item.usuario.personaNatural.nomPersona +
+                      ' ' +
+                      item.usuario.personaNatural.apePersona
+                  }}
+                  }@else if(item.usuario.personaJuridica){
+                  {{ item.usuario.personaJuridica.razonSocial }}
+                  }
+                </span>
+                <span class="font-semibold text-xs text-neutral-400">{{
+                  item.fechaCreacion | date : 'dd/MM/yyyy hh:mm a'
+                }}</span>
+              </div>
+            </div>
+          </div>
+          <div>
+            <p class="text-sm dark:text-neutral-300 text-neutral-800">{{ item.descComentario }}</p>
+          </div>
+        </div>
+        } @if(tramite.comentario?.length == 0){
+        <div>
+          <span class="text-neutral-400">No se encontraron comentarios</span>
+        </div>
+        }
+      </div>
+      <div>
+        <h4 class="font-semibold mb-4">Agregar un comentario</h4>
+        <app-custom-textarea-field
+          label="Descripción"
+          Class="mb-4"
+          name="addComentario"
+          (TextValue)="onComentarioChange($event)"
+          #comentarioTextarea
+        />
+        <div class="flex items-center justify-end">
+          <app-button
+            Label="Enviar"
+            bgColor="bg-blue-700"
+            hoverColor="hover:bg-blue-800"
+            btnClass="text-white"
+            Icon="bi bi-send"
+            (Action)="registrarComentario(tramite.idTramite)"
+          />
+        </div>
+      </div>
+    </div>
+    <div class="flex flex-col gap-4">
+      <div class="flex gap-2 items-center">
+        <i class="bi bi-exclamation-triangle text-neutral-400"></i>
+        <h4 class="font-semibold">Observaciones</h4>
+        <span class="bg-amber-600 rounded-full px-4 py-1 text-sm text-white">
+          {{ tramite.observacion?.length }}</span
+        >
+      </div>
+      <div
+        class="flex flex-col gap-3 mb-3 max-h-90 overflow-hidden overflow-y-auto scrollbar-thin scrollbar-track-neutral-100 dark:scrollbar-track-neutral-800 scrollbar-thumb-neutral-400"
+      >
+        @for (item of tramite.observacion; track $index) {
+        <div class="flex flex-col gap-2 w-full bg-amber-300/20 dark:bg-amber-700/20 p-5 rounded-xl">
+          <div class="flex items-center justify-between">
+            <div class="flex gap-3 items-center">
+              <div
+                class="flex w-8 h-8 items-center justify-center dark:bg-amber-700/50 bg-amber-800 rounded-full"
+              >
+                <i class="bi bi-exclamation-circle text-white"></i>
+              </div>
+              <div class="flex flex-col">
+                <span class="font-semibold text-md">
+                  @if(item.usuario.personaNatural){
+                  {{
+                    item.usuario.personaNatural.nomPersona +
+                      ' ' +
+                      item.usuario.personaNatural.apePersona
+                  }}
+                  }@else if(item.usuario.personaJuridica){
+                  {{ item.usuario.personaJuridica.razonSocial }}
+                  }
+                </span>
+                <span class="font-semibold text-xs text-neutral-400">{{
+                  item.fechaCreacion | date : 'dd/MM/yyyy hh:mm a'
+                }}</span>
+              </div>
+            </div>
+            <div>
+              <div
+                class="text-xs px-2 py-1 flex items-center gap-1 font-semibold rounded-lg"
+                [ngClass]="[
+                  item.idEstado == 1
+                    ? 'bg-yellow-300 text-yellow-950'
+                    : item.idEstado == 2
+                    ? 'bg-green-300 text-green-950'
+                    : ''
+                ]"
+              >
+                @if(item.idEstado==1){
+                <i class="bi bi-clock"></i>
+                <p>Pendiente</p>
+                } @else if(item.idEstado == 2){
+                <i class="bi bi-check-circle"></i>
+                <p>Resuelto</p>
+                }
+              </div>
+            </div>
+          </div>
+          <div>
+            <p class="text-sm dark:text-neutral-300 text-neutral-800">{{ item.descObservacion }}</p>
+          </div>
+        </div>
+        } @if(tramite.observacion?.length == 0){
+        <div>
+          <span class="text-neutral-400">No se encontraron observaciones</span>
+        </div>
+        }
+      </div>
+      <div>
+        <h4 class="font-semibold mb-4">Agregar una observación</h4>
+        <app-custom-textarea-field
+          label="Descripción"
+          Class="mb-4"
+          name="addObservacion"
+          (TextValue)="onObservacionChange($event)"
+          #observacionTextarea
+        />
+        <div class="flex flex-wrap items-center gap-5 justify-end">
+          <app-custom-checkbox
+            label="Resuelto"
+            name="resolveObs"
+            (ValueChange)="onResolverChange($event)"
+            #CheckBoxResolveObs
+          />
+          <app-button
+            Label="Enviar"
+            bgColor="bg-blue-700"
+            hoverColor="hover:bg-blue-800"
+            btnClass="text-white w-full"
+            Icon="bi bi-send"
+            (Action)="registrarObservacion(tramite.idTramite)"
+          />
+        </div>
+      </div>
+    </div>
+  </div>
+  }
+
+  <div class="flex items-center justify-end w-full mt-5 gap-3 z-0">
+    <app-button
+      Label="Cerrar"
+      (Action)="closeModalInfo()"
+      [bgDefault]="true"
+      [hoverDefault]="true"
+    />
+  </div>
+</app-dialog-modal>
+
+<app-dialog-modal TitleModal="Asignar Responsable" Size="max-w-xl" #DialogModalAsignarResponsable>
+  <div class="flex flex-col gap-5">
+    @if (tramite){
+    <div class="flex justify-between items-center">
+      <div>
+        <h3 class="font-bold text-xl">{{ tramite.tipoTramite }}</h3>
+        <span class="dark:text-neutral-400 text-neutral-600">{{ tramite.descTramite }}</span>
+      </div>
+
+      <div class="w-auto">
+        <p
+          class="py-1 px-3 text-xs text-white font-semibold rounded-md w-fit"
+          [ngClass]="{
+            'bg-amber-700 dark:bg-amber-600': tramite.etapa.idEtapa == 1,
+            'bg-sky-700 dark:bg-sky-600': tramite.etapa.idEtapa == 2,
+            'bg-indigo-700 dark:bg-indigo-600': tramite.etapa.idEtapa == 3,
+            'bg-green-700 dark:bg-green-600': tramite.etapa.idEtapa == 4,
+            'bg-blue-700 dark:bg-blue-600': tramite.etapa.idEtapa == 5,
+            'bg-emerald-700 dark:bg-emerald-600': tramite.etapa.idEtapa == 6,
+          }"
+        >
+          {{ tramite.etapa.descEtapa }}
+        </p>
+      </div>
+    </div>
+
+    }
+
+    <div class="flex flex-col gap-1 mb-5">
+      <h4 class="font-semibold text-sm mb-3">Seleccionar profecionales</h4>
+      <app-custom-text-field
+        label="Buscar"
+        name="searchProfecional"
+        Icon="bi bi-search"
+        [ActionClear]="true"
+        (TextValue)="onFilterProfesionalChange($event)"
+        Class="mb-3"
+      />
+      <div
+        class="flex flex-col gap-5 max-h-120 overflow-hidden overflow-y-auto scrollbar-thin scrollbar-track-neutral-100 dark:scrollbar-track-neutral-800 scrollbar-thumb-neutral-400"
+      >
+        @for (item of (lstProfecional | usuario: FilterProfesional).filteredData; track $index) {
+        <div
+          class="flex lg:flex-row flex-col gap-3 text-sm border border-blue-400/20 p-5 rounded-lg"
+        >
+          <div class="flex gap-5">
+            <div class="flex items-center">
+              <app-custom-checkbox
+                [name]="'item-' + item.idUsuario"
+                [checked]="checkUsuarioEncargado(item.idUsuario)"
+                (ValueChange)="onProfesionalToggle(item.idUsuario, $event)"
+              />
+            </div>
+
+            <div class="flex gap-3 items-center">
+              <i
+                class="bi bi-person dark:bg-blue-800/50 bg-blue-400 text-white w-15 h-15 text-3xl leading-15 text-center rounded-full"
+              ></i>
+              <div class="flex flex-col gap-1">
+                <h5 class="text-sm dark:text-neutral-400 text-neutral-800">
+                  {{ item.personaNatural?.espeProfesional }}
+                </h5>
+                <h6 class="text-lg font-semibold">
+                  {{ item.personaNatural?.nomPersona + ' ' + item.personaNatural?.apePersona }}
+                </h6>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        }
+      </div>
+      @if((lstProfecional | usuario: FilterProfesional).count == 0){
+      <h6 class="text-sm dark:text-neutral-400 text-neutral-800 text-center">
+        No se encontraron datos
+      </h6>
+      }
+    </div>
+  </div>
+
+  <div class="flex items-center justify-end w-full mt-5 gap-3 z-0">
+    <app-button
+      Label="Cancelar"
+      (Action)="closeModalAsignar()"
+      [bgDefault]="true"
+      [hoverDefault]="true"
+    />
+
+    <app-button
+      Label="Asignar"
+      bgColor="bg-blue-700"
+      hoverColor="hover:bg-blue-600"
+      btnClass="text-white"
+      (Action)="asignarEncargados()"
+    />
+  </div>
+</app-dialog-modal>
+<app-dialog-modal TitleModal="Asignar pago" Size="max-w-xl" #DialogModalAsignarPago>
+  <form [formGroup]="formPago" (ngSubmit)="onSubmitPago()">
+    <div class="flex flex-col gap-5">
+      @if(tramite){
+      <div class="p-5 flex flex-col gap-3 shadow-lg rounded-lg">
+        <h5 class="font-semibold">Informacion del tramite</h5>
+        <div class="flex flex-col gap-2">
+          <div class="flex lg:flex-row flex-col justify-between">
+            <span class="text-sm text-neutral-400">Titulo:</span>
+            <h6>{{ tramite.tipoTramite }}</h6>
+          </div>
+          <div class="flex lg:flex-row flex-col justify-between">
+            <span class="text-sm text-neutral-400">Solicitante:</span>
+            @if(tramite.usuario.personaNatural){
+            <h6>
+              {{
+                tramite.usuario.personaNatural.nomPersona +
+                  ' ' +
+                  tramite.usuario.personaNatural.apePersona
+              }}
+            </h6>
+            } @else if(tramite.usuario.personaJuridica){
+            <h6>{{ tramite.usuario.personaJuridica.razonSocial }}</h6>
+            }
+          </div>
+          <div class="flex lg:flex-row flex-col justify-between">
+            <span class="text-sm text-neutral-400">Etapa:</span>
+            <h6
+              class="font-bold"
+              [ngClass]="{
+            'text-amber-700 dark:text-amber-600': tramite.etapa.idEtapa == 1,
+            'text-sky-700 dark:text-sky-600': tramite.etapa.idEtapa == 2,
+            'text-indigo-700 dark:text-indigo-600': tramite.etapa.idEtapa == 3,
+            'text-green-700 dark:text-green-600': tramite.etapa.idEtapa == 4,
+            'text-blue-700 dark:text-blue-600': tramite.etapa.idEtapa == 5,
+            'text-emerald-700 dark:text-emerald-600': tramite.etapa.idEtapa == 6,
+          }"
+            >
+              {{ tramite.etapa.descEtapa }}
+            </h6>
+          </div>
+        </div>
+      </div>
+      <div>
+        <app-custom-numeric-field
+          label="Monto"
+          Icon="bi bi-currency-dollar"
+          [Required]="true"
+          [showAsterisk]="true"
+          requiredErrorMessage="El monto es obligatorio"
+          name="montoPago"
+          formControlName="montoPago"
+          Class="mb-2"
+          #NumericFieldMontoPago
+        />
+        <p class="mb-6 text-xs text-neutral-400">
+          Ingrese el monto que debe pagar el cliente por el tramite
+        </p>
+        <app-custom-textarea-field
+          label="Justificación"
+          name="descPago"
+          formControlName="descPago"
+          Class="mb-2"
+          MinLength="20"
+          minLengthErrorMessage="La justificacion debe tener un minimo de 20 caracteres"
+          #TextAreaJustificacionPago
+        />
+        <p class="mb-6 text-xs text-neutral-400">
+          Detalle los servicios, tasas o conceptos que componen el monto (mínimo 20 caracteres)
+        </p>
+      </div>
+      }
+    </div>
+    <div class="flex items-center w-full mb-5 z-0">
+      <span class="text-red-500 dark:text-red-400 font-semibold"> * Campos obligatorios</span>
+    </div>
+    <div class="flex items-center justify-end w-full mt-5 gap-3 z-0">
+      <app-button
+        Label="Cancelar"
+        (Action)="closeModalPago()"
+        [bgDefault]="true"
+        [hoverDefault]="true"
+      />
+      <app-button
+        Label="Asignar monto"
+        btnClass="text-white"
+        bgColor="bg-blue-700"
+        hoverColor="hover:bg-blue-600"
+        Type="submit"
+      />
+    </div>
+  </form>
+</app-dialog-modal>
+
+<app-dialog-modal TitleModal="Cambiar etapa" Size="max-w-xl" #DialogModalCambiarEtapa>
+  @if(tramite){
+  <div class="relative flex flex-col gap-5">
+    <!-- 🔔 Aviso importante -->
+
+    @if (tramite.etapa.idEtapa !== (lstEtapa.length ? lstEtapa[lstEtapa.length - 1].idEtapa : null))
+    {
+    <div
+      class="bg-yellow-100 border border-yellow-300 text-yellow-900 dark:bg-yellow-900/40 dark:border-yellow-700 dark:text-yellow-300 px-4 py-3 rounded-lg text-sm flex items-start gap-3"
+    >
+      <i
+        class="bi bi-exclamation-triangle-fill text-yellow-600 dark:text-yellow-400 text-lg mt-0.5"
+      ></i>
+      <div>
+        <p class="font-semibold">Aviso importante</p>
+        <p>
+          Solo puede avanzar a la siguiente etapa del trámite. Una vez que se complete una etapa, no
+          podrá volver a etapas anteriores. Asegúrese de que la información actual esté revisada y
+          validada antes de continuar.
+        </p>
+      </div>
+    </div>
+    } @else {
+    <div
+      class="bg-green-100 border border-green-300 text-green-900 dark:bg-green-900/40 dark:border-green-700 dark:text-green-200 px-4 py-3 rounded-lg text-sm flex items-start gap-3"
+    >
+      <i class="bi bi-trophy-fill text-green-600 dark:text-green-400 text-lg mt-0.5"></i>
+      <div>
+        <p class="font-semibold">Trámite finalizado</p>
+        <p>
+          Este trámite ha completado todas sus etapas satisfactoriamente. No es posible realizar más
+          cambios. Gracias por su gestión.
+        </p>
+      </div>
+    </div>
+    }
+
+    <!-- 🧭 Línea vertical del timeline -->
+    <div
+      class="absolute left-8 top-[150px] bottom-0 w-[2px] bg-neutral-300 dark:bg-neutral-800"
+    ></div>
+    <!-- ↑ Ajusta "top-[140px]" si tu aviso cambia de altura -->
+
+    @for (item of lstEtapa; track $index) {
+    <div
+      class="relative flex items-center justify-start border p-5 rounded-lg transition-all duration-300 dark:bg-neutral-900 bg-white"
+      [ngClass]="{
+        'border-blue-400 shadow-lg shadow-blue-700/20 dark:border-blue-500 dark:shadow-blue-500/50 ':
+          item.idEtapa === tramite.etapa.idEtapa &&
+          item.idEtapa !== lstEtapa[lstEtapa.length - 1].idEtapa,
+        'border-green-400 shadow-md shadow-green-300/20 dark:border-green-500 dark:shadow-green-500/30 ':
+          item.idEtapa === lstEtapa[lstEtapa.length - 1].idEtapa &&
+          tramite.etapa.idEtapa === lstEtapa[lstEtapa.length - 1].idEtapa,
+        'border-neutral-300 dark:border-neutral-800': item.idEtapa !== tramite.etapa.idEtapa
+      }"
+    >
+      <!-- Icono de etapa -->
+      <div
+        class="relative w-15 h-15 flex items-center justify-center rounded-full mr-5 transition-all duration-300"
+        [ngClass]="{
+          'bg-green-100 dark:bg-green-900/40': item.idEtapa < tramite.etapa.idEtapa,
+          'bg-blue-100 dark:bg-blue-900/40':
+            item.idEtapa === tramite.etapa.idEtapa &&
+            item.idEtapa !== lstEtapa[lstEtapa.length - 1].idEtapa,
+          'ring-4 ring-green-300 dark:ring-green-500/50 bg-green-200 dark:bg-green-800':
+            item.idEtapa === lstEtapa[lstEtapa.length - 1].idEtapa &&
+            tramite.etapa.idEtapa === lstEtapa[lstEtapa.length - 1].idEtapa,
+          'opacity-50 bg-neutral-200 dark:bg-neutral-800': item.idEtapa > tramite.etapa.idEtapa
+        }"
+      >
+        <i [class]="getIconoEtapa(item.idEtapa) + ' text-2xl '"></i>
+      </div>
+
+      <!-- Detalles de la etapa -->
+      <div class="flex flex-col gap-2 justify-start">
+        <div class="flex gap-2 items-center">
+          @if( puedeCambiarAEtapa(item.idEtapa) && tramite.etapa.idEtapa !==
+          lstEtapa[lstEtapa.length - 1].idEtapa ){
+          <app-custom-radio
+            Class="flex"
+            name="etapa"
+            [value]="item.idEtapa"
+            [checked]="checkEtapaActual(item.idEtapa)"
+            (ValueChange)="onEtapaSeleccionada($event)"
+          />
+          }
+          <label
+            [for]="'etapa' + item.idEtapa"
+            class="font-semibold text-neutral-800 dark:text-neutral-200"
+            >{{ item.descEtapa }}</label
+          >
+        </div>
+
+        <!-- Estado visual -->
+        <div
+          class="flex w-fit px-2 py-1 rounded-lg items-center gap-1 text-sm"
+          [ngClass]="{
+            'bg-green-200 text-green-800 dark:bg-green-700 dark:text-green-200':
+              item.idEtapa < tramite.etapa.idEtapa,
+            'bg-blue-200 text-blue-800 animate-pulse dark:bg-blue-700 dark:text-white':
+              item.idEtapa === tramite.etapa.idEtapa &&
+              item.idEtapa !== lstEtapa[lstEtapa.length - 1].idEtapa,
+            'bg-green-300 text-green-700 dark:bg-green-800 dark:text-green-300':
+              item.idEtapa === tramite.etapa.idEtapa &&
+              item.idEtapa === lstEtapa[lstEtapa.length - 1].idEtapa,
+            'bg-neutral-200 text-neutral-700 dark:bg-neutral-700 dark:text-neutral-300':
+              item.idEtapa > tramite.etapa.idEtapa
+          }"
+        >
+          <i
+            [class]="
+              item.idEtapa < tramite.etapa.idEtapa
+                ? 'bi bi-check2-circle'
+                : item.idEtapa === tramite.etapa.idEtapa &&
+                  item.idEtapa === lstEtapa[lstEtapa.length - 1].idEtapa
+                ? 'bi bi-check-circle-fill'
+                : item.idEtapa === tramite.etapa.idEtapa
+                ? 'bi bi-hourglass-split'
+                : 'bi bi-clock'
+            "
+          ></i>
+          <p>
+            {{
+              item.idEtapa < tramite.etapa.idEtapa
+                ? 'Completado'
+                : item.idEtapa === tramite.etapa.idEtapa &&
+                  item.idEtapa === lstEtapa[lstEtapa.length - 1].idEtapa
+                ? 'Finalizado'
+                : item.idEtapa === tramite.etapa.idEtapa
+                ? 'En progreso'
+                : 'Pendiente'
+            }}
+          </p>
+        </div>
+      </div>
+    </div>
+    }
+  </div>
+  }
+  <div class="flex items-center justify-end w-full mt-5 gap-3 z-0">
+    <app-button
+      [Label]="tramite?.etapa?.idEtapa == 6 ? 'Cerrar' : 'Cancelar'"
+      (Action)="closeModalEtapa()"
+      [bgDefault]="true"
+      [hoverDefault]="true"
+    />
+    @if(tramite?.etapa?.idEtapa!== 6){
+    <app-button
+      Label="Enviar"
+      btnClass="text-white"
+      bgColor="bg-blue-700"
+      hoverColor="hover:bg-blue-600"
+      (Action)="onEnviarEtapa()"
+    />
+    }
+  </div>
+</app-dialog-modal>
+
+<app-dialog-modal
+  TitleModal="Agregar solicitud o cambio"
+  Size="max-w-xl"
+  #DialogModalAgregarSolicitud
+>
+  <form [formGroup]="formSolicitud" (ngSubmit)="onSubmitSolicitud()">
+    <div>
+      <app-custom-text-field
+        label="Asunto"
+        Class="mb-6"
+        name="asuntoSolicitud"
+        formControlName="asuntoSolicitud"
+        [Required]="true"
+        requiredErrorMessage="El asunto es obligatorio"
+        [showAsterisk]="true"
+        #TextFieldAsuntoSolicitud
+      />
+      <app-custom-textarea-field
+        label="Detalles"
+        name="descSolicitud"
+        formControlName="descSolicitud"
+        Class="mb-6"
+        [Required]="true"
+        requiredErrorMessage="Los detalles son obligatorios"
+        [showAsterisk]="true"
+        #TextAreaFieldDetalleSolicitud
+      />
+      <app-panel TitlePanel="Archivos anexos" titleClass="text-neutral-400" Class="mb-6">
+        <app-custom-input-file
+          id="archivosSolicitud"
+          (filesChange)="onFilesSolicitudChange($event)"
+          [multiple]="false"
+          #InputFileSolicitud
+        >
+          <i class="bi bi-cloud-upload text-4xl mb-2"></i>
+          <p><span class="font-semibold">Haz clic para subir</span> o arrastra tu archivo aquí</p>
+          <p class="text-xs">
+            Formatos permitidos: <strong>PDF, JPG, PNG</strong><br />
+            Tamaño máximo: <strong>10 MB por archivo</strong>
+          </p>
+        </app-custom-input-file>
+      </app-panel>
+    </div>
+    <div class="flex items-center w-full mb-5 z-0">
+      <span class="text-red-500 dark:text-red-400 font-semibold"> * Campos obligatorios</span>
+    </div>
+    <div class="flex items-center justify-end w-full mt-5 gap-3 z-0">
+      <app-button
+        Label="Cancelar"
+        (Action)="closeModalAgregarSolicitud()"
+        [bgDefault]="true"
+        [hoverDefault]="true"
+      />
+      <app-button
+        Label="Enviar"
+        btnClass="text-white"
+        bgColor="bg-blue-700"
+        hoverColor="hover:bg-blue-600"
+        Type="submit"
+      />
+    </div>
+  </form>
+</app-dialog-modal>
+
+<app-dialog-modal TitleModal="Historial de cambios" Size="max-w-xl" #DialogModalHistorialCambios>
+  @if (tramite){
+  <div class="flex justify-between items-center mb-5">
+    <div>
+      <h3 class="font-bold text-xl">{{ tramite.tipoTramite }}</h3>
+      <span class="dark:text-neutral-400 text-neutral-600">{{ tramite.descTramite }}</span>
+    </div>
+
+    <div class="w-auto">
+      <p
+        class="py-1 px-3 text-xs text-white font-semibold rounded-md w-fit"
+        [ngClass]="{
+            'bg-amber-700 dark:bg-amber-600': tramite.etapa.idEtapa == 1,
+            'bg-sky-700 dark:bg-sky-600': tramite.etapa.idEtapa == 2,
+            'bg-indigo-700 dark:bg-indigo-600': tramite.etapa.idEtapa == 3,
+            'bg-green-700 dark:bg-green-600': tramite.etapa.idEtapa == 4,
+            'bg-blue-700 dark:bg-blue-600': tramite.etapa.idEtapa == 5,
+            'bg-emerald-700 dark:bg-emerald-600': tramite.etapa.idEtapa == 6,
+          }"
+      >
+        {{ tramite.etapa.descEtapa }}
+      </p>
+    </div>
+  </div>
+
+  <div class="flex flex-col gap-5">
+    @for (item of lstHistorial; track $index) {
+    <div class="flex flex-col gap-2 p-5 shadow-lg rounded-xl">
+      <div class="flex items-center gap-2">
+        <div class="flex w-10 h-10 justify-center items-center bg-blue-500 rounded-full">
+          <i class="bi bi-clock-history text-xl text-white"></i>
+        </div>
+        <div class="flex flex-col">
+          <span class="font-bold">{{ item.tipoEvento }}</span>
+          <div class="flex items-center gap-5">
+            <span class="text-xs text-neutral-700 dark:text-neutral-400">{{
+              item.fecha | date : 'dd/MM/yyyy hh:mm a'
+            }}</span>
+            <div class="flex items-center gap-1">
+              <i class="bi bi-person dark:text-blue-400 text-blue-700"></i>
+              <span class="text-sm">{{ item.usuario }}</span>
+            </div>
+          </div>
+        </div>
+      </div>
+      <span class="p-3 bg-neutral-100 dark:bg-neutral-800 rounded-lg text-sm">{{
+        item.descripcion
+      }}</span>
+    </div>
+    }
+  </div>
+  }
+  <div class="flex items-center justify-end w-full mt-5 gap-3 z-0">
+    <app-button
+      Label="Cerrar"
+      (Action)="closeModalHistorialCambios()"
+      [bgDefault]="true"
+      [hoverDefault]="true"
+    />
+  </div>
+</app-dialog-modal>
+
+<app-dialog-modal TitleModal="Información del usuario" Size="max-w-xl" #DialogModalInfoUsuario>
+  @if(usuario){
+  <div class="flex justify-between items-center mb-5">
+    @if(usuario.idTipoPersona == 1){
+    <div class="flex flex-col">
+      <h3 class="font-bold text-lg">
+        {{ usuario.personaNatural?.nomPersona }}
+      </h3>
+      <h5 class="text-sm dark:text-neutral-400 text-neutral-800">Persona natural</h5>
+    </div>
+
+    } @else {
+    <div class="flex flex-col">
+      <h3 class="font-bold text-lg">
+        {{ usuario.personaJuridica?.razonSocial }}
+      </h3>
+      <h5 class="text-sm dark:text-neutral-400 text-neutral-800">Persona juridica</h5>
+    </div>
+
+    } @if(usuario.estadoUsuario == true){
+    <span
+      class="py-1 px-3 text-xs text-white bg-blue-700 dark:bg-blue-400 font-semibold rounded-md w-fit"
+    >
+      Activo
+    </span>
+    } @else{
+    <p
+      class="py-1 px-3 text-xs text-white bg-red-700 dark:bg-red-400 font-semibold rounded-md w-fit"
+    >
+      Inactivo
+    </p>
+    }
+  </div>
+  <div class="flex flex-col gap-1 mb-5">
+    <h4 class="font font-semibold text-sm">Detalles del usuario</h4>
+    <div class="grid lg:grid-cols-2 grid-cols-1 gap-2 w-full text-sm">
+      <div class="flex items-center gap-3">
+        <i
+          class="bi bi-at dark:bg-blue-800/50 bg-blue-400 text-white w-10 h-10 text-xl leading-10 text-center rounded-full"
+        ></i>
+        <div class="flex flex-col gap-1">
+          <h5 class="text-xs dark:text-neutral-400 text-neutral-800">Correo electrónico</h5>
+          <h6>{{ usuario.emailUsuario }}</h6>
+        </div>
+      </div>
+      <div class="flex items-center gap-3">
+        <i
+          class="bi bi-shield dark:bg-blue-800/50 bg-blue-400 text-white w-10 h-10 text-xl leading-10 text-center rounded-full"
+        ></i>
+        <div class="flex flex-col gap-1">
+          <h5 class="text-xs dark:text-neutral-400 text-neutral-800">Perfíl</h5>
+          <h6>{{ usuario.perfil?.nomPerfil }}</h6>
+        </div>
+      </div>
+      <div class="flex items-center gap-3">
+        <i
+          class="bi bi-calendar-event dark:bg-blue-800/50 bg-blue-400 text-white w-10 h-10 text-xl leading-10 text-center rounded-full"
+        >
+        </i>
+        <div class="flex flex-col gap-1">
+          <h5 class="text-xs dark:text-neutral-400 text-neutral-800">Fecha de creación</h5>
+          <h6>{{ usuario.fechaCreacion | date : 'dd/MM/yyyy' }}</h6>
+        </div>
+      </div>
+
+      <div class="flex items-center gap-3">
+        <i
+          class="bi bi-person-check dark:bg-blue-800/50 bg-blue-400 text-white w-10 h-10 text-xl leading-10 text-center rounded-full"
+        >
+        </i>
+        <div class="flex flex-col gap-1">
+          <h5 class="text-xs dark:text-neutral-400 text-neutral-800">Verificación</h5>
+          @if(!usuario.emailVerificado){
+          <div
+            class="py-1 px-3 text-xs text-white bg-red-700 dark:bg-red-400 font-semibold rounded-md w-fit flex gap-2 items-center"
+          >
+            <i class="bi bi-exclamation-triangle-fill"></i>
+            <span>Falta verificar</span>
+          </div>
+          }@else{
+          <div
+            class="py-1 px-3 text-xs text-white bg-green-700 dark:bg-green-400 font-semibold rounded-md w-fit flex gap-2 items-center"
+          >
+            <i class="bi bi-check2-circle"></i>
+            <span>Verificado</span>
+          </div>
+          }
+        </div>
+      </div>
+    </div>
+  </div>
+  <div class="flex flex-col gap-1 mb-5">
+    @if(usuario.idTipoPersona == 1){
+    <h4 class="font-semibold text-sm">Datos personales</h4>
+    } @else {
+    <h4 class="font-semibold text-sm">Datos de la empresa</h4>
+    }
+    <div class="grid lg:grid-cols-2 grid-cols-1 gap-2 w-full text-sm">
+      @if(usuario.idTipoPersona == 1){
+      <div class="flex items-center gap-3">
+        <i
+          class="bi bi-person-vcard dark:bg-blue-800/50 bg-blue-400 text-white w-10 h-10 text-xl leading-10 text-center rounded-full"
+        ></i>
+        <div class="flex flex-col gap-1">
+          <h5 class="text-xs dark:text-neutral-400 text-neutral-800">D.N.I.</h5>
+          <h6>{{ usuario.personaNatural?.docIdentidad }}</h6>
+        </div>
+      </div>
+      @if(usuario.personaNatural?.rucPersonaNatural){
+      <div class="flex items-center gap-3">
+        <i
+          class="bi bi-person-vcard-fill dark:bg-blue-800/50 bg-blue-400 text-white w-10 h-10 text-xl leading-10 text-center rounded-full"
+        ></i>
+        <div class="flex flex-col gap-1">
+          <h5 class="text-xs dark:text-neutral-400 text-neutral-800">R.U.C.</h5>
+          <h6>{{ usuario.personaNatural?.rucPersonaNatural }}</h6>
+        </div>
+      </div>
+      }
+      <div class="flex items-center gap-3">
+        <i
+          class="bi bi-person-badge dark:bg-blue-800/50 bg-blue-400 text-white w-10 h-10 text-xl leading-10 text-center rounded-full"
+        ></i>
+        <div class="flex flex-col gap-1">
+          <h5 class="text-xs dark:text-neutral-400 text-neutral-800">Nombres</h5>
+          <h6>{{ usuario.personaNatural?.nomPersona }}</h6>
+        </div>
+      </div>
+      <div class="flex items-center gap-3">
+        <i
+          class="bi bi-person-badge-fill dark:bg-blue-800/50 bg-blue-400 text-white w-10 h-10 text-xl leading-10 text-center rounded-full"
+        ></i>
+        <div class="flex flex-col gap-1">
+          <h5 class="text-xs dark:text-neutral-400 text-neutral-800">Apellidos</h5>
+          <h6>{{ usuario.personaNatural?.apePersona }}</h6>
+        </div>
+      </div>
+      <div class="flex items-center gap-3">
+        <i
+          class="bi bi-calendar-event dark:bg-blue-800/50 bg-blue-400 text-white w-10 h-10 text-xl leading-10 text-center rounded-full"
+        ></i>
+        <div class="flex flex-col gap-1">
+          <h5 class="text-xs dark:text-neutral-400 text-neutral-800">Fecha de nacimiento</h5>
+          <h6>{{ usuario.personaNatural?.fechaNacimiento | date : 'dd/MM/yyyy' }}</h6>
+        </div>
+      </div>
+      @if(usuario.personaNatural?.telPersona){
+      <div class="flex items-center gap-3">
+        <i
+          class="bi bi-telephone dark:bg-blue-800/50 bg-blue-400 text-white w-10 h-10 text-xl leading-10 text-center rounded-full"
+        ></i>
+        <div class="flex flex-col gap-1">
+          <h5 class="text-xs dark:text-neutral-400 text-neutral-800">Teléfono fijo</h5>
+          <h6>{{ usuario.personaNatural?.telPersona }}</h6>
+        </div>
+      </div>
+      }
+      <div class="flex items-center gap-3">
+        <i
+          class="bi bi-telephone-fill dark:bg-blue-800/50 bg-blue-400 text-white w-10 h-10 text-xl leading-10 text-center rounded-full"
+        ></i>
+        <div class="flex flex-col gap-1">
+          <h5 class="text-xs dark:text-neutral-400 text-neutral-800">Celular</h5>
+          <h6>{{ usuario.personaNatural?.celPersona }}</h6>
+        </div>
+      </div>
+      <div class="flex items-center gap-3 lg:col-span-2 col-span-1">
+        <i
+          class="bi bi-geo-alt dark:bg-blue-800/50 bg-blue-400 text-white w-10 h-10 text-xl leading-10 text-center rounded-full"
+        ></i>
+        <div class="flex flex-col gap-1">
+          <h5 class="text-xs dark:text-neutral-400 text-neutral-800">Dirección</h5>
+          <h6>
+            {{
+              usuario.personaNatural?.dirPersona +
+                ' - ' +
+                usuario.personaNatural?.distrito?.descDistrito
+            }}
+          </h6>
+        </div>
+      </div>
+      } @else{
+      <div class="flex items-center gap-3">
+        <i
+          class="bi bi-person-vcard-fill dark:bg-blue-800/50 bg-blue-400 text-white w-10 h-10 text-xl leading-10 text-center rounded-full"
+        ></i>
+        <div class="flex flex-col gap-1">
+          <h5 class="text-xs dark:text-neutral-400 text-neutral-800">R.U.C.</h5>
+          <h6>{{ usuario.personaJuridica?.rucPersonaJuridica }}</h6>
+        </div>
+      </div>
+      <div class="flex items-center gap-3">
+        <i
+          class="bi bi-buildings dark:bg-blue-800/50 bg-blue-400 text-white w-10 h-10 text-xl leading-10 text-center rounded-full"
+        ></i>
+        <div class="flex flex-col gap-1">
+          <h5 class="text-xs dark:text-neutral-400 text-neutral-800">Razon social</h5>
+          <h6>
+            {{
+              usuario.personaJuridica?.razonSocial +
+                ' ' +
+                usuario.personaJuridica?.tipoSociedad?.codTipoSociedad
+            }}
+          </h6>
+        </div>
+      </div>
+      @if (usuario.personaJuridica?.nomComercio) {}
+      <div class="flex items-center gap-3">
+        <i
+          class="bi bi-buildings-fill dark:bg-blue-800/50 bg-blue-400 text-white w-10 h-10 text-xl leading-10 text-center rounded-full"
+        ></i>
+        <div class="flex flex-col gap-1">
+          <h5 class="text-xs dark:text-neutral-400 text-neutral-800">Nombre comercial</h5>
+          <h6>
+            {{ usuario.personaJuridica?.nomComercio }}
+          </h6>
+        </div>
+      </div>
+      @if(usuario.personaJuridica?.telContacto){
+      <div class="flex items-center gap-3">
+        <i
+          class="bi bi-telephone dark:bg-blue-800/50 bg-blue-400 text-white w-10 h-10 text-xl leading-10 text-center rounded-full"
+        ></i>
+        <div class="flex flex-col gap-1">
+          <h5 class="text-xs dark:text-neutral-400 text-neutral-800">Teléfono de contacto</h5>
+          <h6>{{ usuario.personaJuridica?.telContacto }}</h6>
+        </div>
+      </div>
+      }
+      <div class="flex items-center gap-3 lg:col-span-2 col-span-1">
+        <i
+          class="bi bi-geo-alt dark:bg-blue-800/50 bg-blue-400 text-white w-10 h-10 text-xl leading-10 text-center rounded-full"
+        ></i>
+        <div class="flex flex-col gap-1">
+          <h5 class="text-xs dark:text-neutral-400 text-neutral-800">Dirección legal</h5>
+          <h6>
+            {{
+              usuario.personaJuridica?.dirLegal +
+                ' - ' +
+                usuario.personaJuridica?.distrito?.descDistrito
+            }}
+          </h6>
+        </div>
+      </div>
+      @if(usuario.personaJuridica?.webEmpresarial){
+      <div class="flex items-center gap-3 lg:col-span-2 col-span-1">
+        <a
+          class="w-full bg-blue-900 text-center py-2 rounded-sm hover:bg-blue-800 duration-300 ease-linear flex gap-2 items-center justify-center font-bold text-white"
+          [href]="usuario.personaJuridica?.webEmpresarial"
+          target="_blank"
+          rel="noopener noreferrer"
+          ><i class="bi bi-globe"></i> Visita nuestra web</a
+        >
+      </div>
+      } }
+    </div>
+  </div>
+  <div class="flex flex-col gap-1 mb-5">
+    @if(usuario.idTipoPersona == 1 ){
+    <h4 class="font-semibold text-sm">Datos profesionales</h4>
+    } @if(usuario.idTipoPersona == 1){
+    <div class="grid lg:grid-cols-2 grid-cols-1 gap-2 w-full text-sm">
+      @if(usuario.idTipoPersona == 1){ @if(usuario.personaNatural?.cipProfesional){
+
+      <div class="flex items-center gap-3">
+        <i
+          class="bi bi-person-vcard dark:bg-blue-800/50 bg-blue-400 text-white w-10 h-10 text-xl leading-10 text-center rounded-full"
+        ></i>
+        <div class="flex flex-col gap-1">
+          <h5 class="text-xs dark:text-neutral-400 text-neutral-800">C.I.P.</h5>
+          <h6>{{ usuario.personaNatural?.cipProfesional }}</h6>
+        </div>
+      </div>
+      } @if (usuario.personaNatural?.espeProfesional) {
+      <div class="flex items-center gap-3">
+        <i
+          class="bi bi-hammer dark:bg-blue-800/50 bg-blue-400 text-white w-10 h-10 text-xl leading-10 text-center rounded-full"
+        ></i>
+        <div class="flex flex-col gap-1">
+          <h5 class="text-xs dark:text-neutral-400 text-neutral-800">Especialidad</h5>
+          <h6>{{ usuario.personaNatural?.espeProfesional }}</h6>
+        </div>
+      </div>
+      } @if(usuario.personaNatural?.archivo){
+      <div class="flex items-center gap-3 w-full">
+        <i
+          class="bi bi-person-badge dark:bg-blue-800/50 bg-blue-400 text-white w-10 h-10 text-xl leading-10 text-center rounded-full"
+        ></i>
+        <div class="flex flex-col gap-1">
+          <h6 class="text-xs dark:text-neutral-400 text-neutral-800">Portafolio</h6>
+          <div
+            target="_blank"
+            class="bg-neutral-100 px-3 py-2 flex gap-3 items-center cursor-pointer rounded-lg dark:bg-neutral-800 hover:bg-neutral-200 dark:hover:bg-neutral-700 transition duration-300 ease-linear w-fit"
+            (click)="verArchivo(usuario.personaNatural?.archivo?.rutaArchivo || null)"
+          >
+            <i
+              class="bi bi-file-earmark-text-fill w-8 h-8 rounded-full text-center bg-neutral-300 dark:bg-neutral-600 leading-8"
+            ></i>
+            <span class="font-semibold">{{ usuario.personaNatural?.archivo?.nombreArchivo }}</span>
+            <div class="shrink-0 ml-2" (click)="$event.stopPropagation()">
+              @if(usuario.idUsuario == idUsuario){
+              <div class="shrink-0 ml-2" (click)="$event.stopPropagation()">
+                <app-button-fab
+                  Tooltip="Eliminar"
+                  Icon="bi bi-trash3-fill"
+                  [showTitle]="true"
+                  bgColor="bg-red-800"
+                  hoverColor="hover:bg-red-700"
+                  btnClass="text-white"
+                />
+              </div>
+              }
+            </div>
+          </div>
+        </div>
+      </div>
+      } }
+    </div>
+    }
+  </div>
+  }
+  <div class="flex items-center justify-end w-full mt-5 gap-3 z-0">
+    <app-button
+      Label="Cerrar"
+      (Action)="closeModalInfoUsuario()"
+      [bgDefault]="true"
+      [hoverDefault]="true"
+    />
+  </div>
+</app-dialog-modal>

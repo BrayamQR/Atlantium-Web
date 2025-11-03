@@ -1,0 +1,63 @@
+<div class="relative w-full group block" [ngClass]="[Class || '']">
+  <div class="relative">
+    <textarea
+      [id]="name"
+      [name]="name"
+      class="block py-2.5 w-full text-sm text-neutral-900 dark:text-neutral-100 bg-transparent border-[1.5px] appearance-none focus:outline-none focus:ring-0 focus:border-blue-400 dark:focus:border-blue-300 pl-4 pr-6 peer rounded-sm resize-none overflow-y-auto scrollbar-none uppercase"
+      placeholder=""
+      [ngClass]="{
+        'border-green-500 dark:border-green-400 focus:border-green-500 dark:focus:border-green-400':
+          isValid == true,
+        'border-red-700 dark:border-red-400 focus:border-red-700 dark:focus:border-red-400':
+          isValid == false,
+        'border-neutral-500 dark:border-neutral-600': isValid == null,
+      }"
+      [(ngModel)]="value"
+      (input)="onInputChange($event)"
+      [pattern]="Pattern"
+      (blur)="onBlur()"
+      autocomplete="off"
+      [attr.minlength]="MinLength ? MinLength : null"
+      [attr.maxlength]="MaxLength ? MaxLength : null"
+      [attr.rows]="rows"
+    >
+    </textarea>
+    <label
+      [for]="name"
+      class="absolute text-sm duration-300 transform -translate-y-[21px] scale-75 ml-2 top-[10px] origin-[0] bg-white dark:bg-neutral-900 peer-focus:left-0 peer-focus:text-blue-400 dark:peer-focus:text-blue-300 peer-placeholder-shown:scale-100 peer-placeholder-shown:translate-y-0 peer-focus:scale-75 peer-focus:-translate-y-[21px] peer-focus:ml-2 peer-focus:pl-2 peer-focus:pr-5 peer-focus:bg-white dark:peer-focus:bg-neutral-900 cursor-text flex pointer-events-none z-10 peer-placeholder-shown:top-[10px] peer-focus:top-[10px] peer-not-placeholder-shown:scale-75 peer-not-placeholder-shown:-translate-y-[21px] peer-not-placeholder-shown:top-[10px] select-none"
+      [ngClass]="{
+        'text-green-500 dark:text-green-400 peer-focus:text-green-500 dark:peer-focus:text-green-400':
+          isValid == true,
+        'text-red-700 dark:text-red-400 peer-focus:text-red-700 dark:peer-focus:text-red-400':
+          isValid == false,
+        'text-neutral-500 dark:text-neutral-400': isValid == null,
+        'pl-2 pr-5 peer-focus:pl-2 peer-focus:pr-5': Required && showAsterisk,
+        'px-2 peer-focus:px-2 ': !Required || !showAsterisk
+      }"
+    >
+      {{ label }}
+      @if (Required && showAsterisk) {
+      <span class="absolute top-[-1px] right-[-6px] mr-3 text-red-400 text-[20px]"> *</span>
+      }
+    </label>
+    <i
+      [ngClass]="{
+        'bi bi-check-lg text-green-500 dark:text-green-400': isValid == true,
+        'bi bi-x-lg text-red-700 dark:text-red-400': isValid == false,
+        '': isValid == null,
+      }"
+      class="absolute top-[10px] text-[12px] right-2"
+    ></i>
+  </div>
+  <div class="flex">
+    @if (isValid == false) {
+    <p class="ml-2 mt-1 text-xs text-red-700 dark:text-red-400 select-none">
+      {{ errorMessage }}
+    </p>
+    } @if(MaxLength){
+    <p class="text-xs mt-1 right-0 text-neutral-400 ml-auto select-none">
+      Caracteres {{ value.length || 0 }} /{{ MaxLength }}
+    </p>
+    }
+  </div>
+</div>

@@ -1,0 +1,12 @@
+<div
+  class="border rounded-lg dark:border-neutral-700 border-neutral-300 px-4 pt-3 pb-5 w-full"
+  [ngClass]="[Class || '']"
+>
+  <div class="flex items-center gap-2 mb-4" [ngClass]="{ 'gap-2': Icon && TitlePanel }">
+    <i [ngClass]="[Icon || '']"></i>
+    <h3 class="text-sm" [ngClass]="titleClass || ''">{{ TitlePanel }}</h3>
+  </div>
+  <div [ngClass]="bodyClass || ''">
+    <ng-content></ng-content>
+  </div>
+</div>

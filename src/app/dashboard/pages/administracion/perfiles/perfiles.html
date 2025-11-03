@@ -1,0 +1,246 @@
+<div
+  class="w-full mb-10 lg:flex-row flex flex-col gap-x-5 items-center lg:justify-between justify-start gap-5"
+>
+  <h3 class="text-lg font-semibold text-start">Gestión de Perfiles</h3>
+  <div class="flex flex-col lg:flex-row gap-10 lg:w-[60%] w-full items-center">
+    <div class="w-full">
+      <app-custom-text-field
+        label="Buscar perfiles..."
+        name="searchtext"
+        Icon="bi bi-search"
+        [ActionClear]="true"
+        (TextValue)="onFilterTextChange($event)"
+      />
+    </div>
+
+    <app-button
+      Label="Nuevo Perfil"
+      btnClass="font-semibold text-white"
+      bgColor="bg-blue-500"
+      hoverColor="hover:bg-blue-600"
+      Icon="bi-plus-lg"
+      (Action)="openModal()"
+    />
+  </div>
+</div>
+<div>
+  <div class="grid lg:grid-cols-2 grid-cols-1 gap-5 w-full">
+    @for (item of (lstPerfiles | perfil: FilterText).filteredData| paginate: {itemsPerPage:
+    itemsPerPage, currentPage: CurrentPage}; track $index) {
+    <div
+      class="w-full border border-neutral-300 dark:border-neutral-700 hover:border-blue-300 rounded-lg p-5 duration-300 cursor-pointer"
+      animate.enter="zoom-in-fade"
+    >
+      <div class="flex justify-between lg:flex-row flex-col mb-2 gap-2">
+        <div>
+          <div class="flex items-center mb-2">
+            <i class="bi bi-shield text-blue-400 mr-2"></i>
+            <h3 class="text-lg font-bold">
+              {{ item.nomPerfil }}
+            </h3>
+          </div>
+        </div>
+        <div class="w-auto">
+          @if(item.estadoPerfil == true){
+          <p
+            class="py-1 px-3 text-xs text-white bg-blue-700 dark:bg-blue-400 font-semibold rounded-md w-fit"
+          >
+            Activo
+          </p>
+          } @else{
+          <p
+            class="py-1 px-3 text-xs text-white bg-red-700 dark:bg-red-400 font-semibold rounded-md w-fit"
+          >
+            Inactivo
+          </p>
+          }
+        </div>
+      </div>
+      <div class="grid lg:grid-cols-2 grid-cols-1 gap-5 w-full mb-4">
+        <div
+          class="text-center flex flex-col gap-1 bg-neutral-100 dark:bg-neutral-950/50 py-3 rounded-lg"
+        >
+          <h5 class="font-bold text-3xl text-blue-400">{{ usuariosByPerfil(item.idPerfil) }}</h5>
+          <span class="text-neutral-600 dark:text-neutral-400 items-center text-sm">Usuarios</span>
+        </div>
+        <div
+          class="text-center flex flex-col gap-1 bg-neutral-100 dark:bg-neutral-950/50 py-3 rounded-lg"
+        >
+          <h5 class="font-bold text-3xl text-blue-400">{{ getPermisosCount(item.idPerfil) }}</h5>
+          <span class="text-neutral-600 dark:text-neutral-400 items-center text-sm">Permisos</span>
+        </div>
+      </div>
+      <app-divider Class="mb-6 block" />
+      <div class="flex flex-wrap gap-5 flex-col lg:flex-row">
+        <app-button
+          Label="Ver detalles"
+          Icon="bi bi-eye"
+          btnClass="border border-blue-800 hover:bg-blue-800 hover:text-white shadow-none"
+          (Action)="openModalInfo(item.idPerfil)"
+        />
+        <app-button
+          Label="Editar"
+          Icon="bi bi-pencil-square"
+          btnClass="border border-violet-700 hover:bg-violet-700 hover:text-white shadow-none"
+          (Action)="openModal(item.idPerfil)"
+        />
+
+        <app-button
+          Label="Eliminar"
+          Icon="bi bi-trash3"
+          btnClass="border border-red-900 hover:bg-red-900 hover:text-white shadow-none"
+          (Action)="onDelete(item.idPerfil)"
+        />
+      </div>
+    </div>
+
+    }@if((lstPerfiles | perfil: FilterText).count ==0){
+    <div
+      class="w-full border border-neutral-700 hover:border-blue-300 rounded-lg p-5 duration-300 cursor-pointer mb-4 col-span-2"
+    >
+      <p class="text-center font-bold dark:text-neutral-400">No se encontraros datos</p>
+    </div>
+    }
+  </div>
+  <app-pagination
+    (pageChange)="onPageChange($event)"
+    [filteredData]="(lstPerfiles | perfil : FilterText).filteredData"
+    [itemsPerPage]="itemsPerPage"
+    [CurrentPage]="CurrentPage"
+  />
+</div>
+<app-dialog-modal TitleModal="Información del Perfíl" Size="max-w-lg" #DialogModalNuevoPerfil>
+  <form [formGroup]="form" (ngSubmit)="onSubmit()">
+    <input type="hidden" formControlName="id" />
+    <section class="space-y-4">
+      <app-custom-text-field
+        label="Nombre del perfil"
+        Class="mb-6"
+        name="nomPerfil"
+        formControlName="nomPerfil"
+        [Required]="true"
+        requiredErrorMessage="El nombre del perfíl es requerido"
+        [showAsterisk]="true"
+        #TextFieldNomPerfil
+      />
+      <app-custom-textarea-field
+        label="Descripción del Perfíl"
+        Class="mb-6"
+        name="descPerfil"
+        formControlName="descPerfil"
+        [Required]="true"
+        requiredErrorMessage="La descripción del perfíl es requerida"
+        [showAsterisk]="true"
+        #TextAreaFieldDescripcion
+      />
+    </section>
+    <div class="flex items-center w-full mb-5 z-0">
+      <span class="text-red-500 dark:text-red-400 font-semibold"> * Campos obligatorios</span>
+    </div>
+    <div class="flex items-center justify-end w-full mt-5 gap-3 z-0">
+      <app-button
+        Label="Cancelar"
+        (Action)="closeModal()"
+        [bgDefault]="true"
+        [hoverDefault]="true"
+      />
+      <app-button
+        Label="Enviar"
+        btnClass="text-white"
+        bgColor="bg-blue-700"
+        hoverColor="hover:bg-blue-600"
+        Type="submit"
+      />
+    </div>
+  </form>
+</app-dialog-modal>
+<app-dialog-modal TitleModal="Detalles del Perfíl" Size="max-w-xl" #DialogModalInfoPerfil>
+  @if(perfil){
+  <div class="flex justify-between items-center mb-5">
+    <h3 class="font-bold text-lg">{{ perfil.nomPerfil }}</h3>
+
+    @if(perfil.estadoPerfil == true){
+    <span
+      class="py-1 px-3 text-xs text-white bg-blue-700 dark:bg-blue-400 font-semibold rounded-md w-fit"
+    >
+      Activo
+    </span>
+    } @else{
+    <p
+      class="py-1 px-3 text-xs text-white bg-red-700 dark:bg-red-400 font-semibold rounded-md w-fit"
+    >
+      Inactivo
+    </p>
+    }
+  </div>
+  <div class="flex flex-col gap-1 mb-5">
+    <h4 class="font-semibold text-sm">Detalles del Perfíl</h4>
+
+    <div class="grid lg:grid-cols-2 grid-cols-1 gap-2 w-full text-sm">
+      <div class="flex items-center gap-3 col-span-1 lg:col-span-2">
+        <i
+          class="bi bi-file-earmark-text dark:bg-blue-800/50 bg-blue-400 text-white w-10 h-10 text-xl leading-10 text-center rounded-full"
+        ></i>
+        <div class="flex flex-col gap-1">
+          <h5 class="text-xs dark:text-neutral-400 text-neutral-800">Descripción</h5>
+          <h6>{{ perfil.descPerfil }}</h6>
+        </div>
+      </div>
+      <div class="flex items-center gap-3">
+        <i
+          class="bi bi-people dark:bg-blue-800/50 bg-blue-400 text-white w-10 h-10 text-xl leading-10 text-center rounded-full"
+        ></i>
+        <div class="flex flex-col gap-1">
+          <h5 class="text-xs dark:text-neutral-400 text-neutral-800">Usuarios Asignados</h5>
+          <h6>{{ usuariosByPerfil(perfil.idPerfil) }} usuario(s)</h6>
+        </div>
+      </div>
+      <div class="flex items-center gap-3">
+        <i
+          class="bi bi-calendar dark:bg-blue-800/50 bg-blue-400 text-white w-10 h-10 text-xl leading-10 text-center rounded-full"
+        ></i>
+        <div class="flex flex-col gap-1">
+          <h5 class="text-xs dark:text-neutral-400 text-neutral-800">Fecha de Creación</h5>
+          <h6>{{ perfil.fechaCreacion | date : 'dd/MM/yyyy' }}</h6>
+        </div>
+      </div>
+    </div>
+  </div>
+  <div class="flex flex-col gap-1 mb-5">
+    <div class="flex justify-between items-center mb-3">
+      <h4 class="font-semibold text-sm">Permisos Asignados</h4>
+      <span class="text-xs font-bold"
+        >{{ getPermisosCount(perfil.idPerfil) }} permisos activos</span
+      >
+    </div>
+    <div class="grid lg:grid-cols-2 grid-cols-1 gap-3 w-full text-sm rounded-lg">
+      @for (item of lstMenusByPerfil; track $index) {
+      <div class="flex items-center gap-3 p-3 bg-green-100 rounded-lg">
+        <i class="bi bi-check-circle-fill text-green-700 text-lg"></i>
+        <h5 class="text-green-800 font-semibold">Acceso a {{ item.tituloMenu }}</h5>
+      </div>
+      } @if(lstMenusByPerfil.length == 0){
+      <div class="flex flex-col col-span-2 items-center justify-center gap-4 text-neutral-500">
+        <i class="bi bi-lock text-4xl"></i>
+        <span class="">No hay permisos configurados para este perfíl</span>
+      </div>
+      }
+    </div>
+  </div>
+  }
+  <div class="flex items-center justify-end w-full mt-5 gap-3 z-0">
+    <app-button
+      Label="Cerrar"
+      (Action)="closeModalInfo()"
+      [bgDefault]="true"
+      [hoverDefault]="true"
+    />
+    <app-button
+      [Label]="perfil?.estadoPerfil ? 'Dar de baja' : 'Activar perfíl'"
+      [bgColor]="perfil?.estadoPerfil ? 'bg-red-900' : 'bg-blue-700'"
+      [hoverColor]="perfil?.estadoPerfil ? 'hover:bg-red-800' : 'hover:bg-blue-600'"
+      btnClass="text-white"
+      (Action)="onToggleState(perfil!.idPerfil)"
+    />
+  </div>
+</app-dialog-modal>

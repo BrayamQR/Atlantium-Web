@@ -1,0 +1,13 @@
+<main class="flex dark:bg-neutral-950 bg-gray-100 dark:text-white min-h-screen">
+  <app-header (toggleSidebarEvent)="sidebar.toggleMenu()" />
+  <app-sidebar #sidebar />
+  <div class="flex-1 px-5 py-5 mt-[65px] lg:mt-[70px] lg:ml-4 overflow-x-hidden">
+    <div
+      class="lg:ml-[350px]"
+      [ngClass]="{ 'animate-slideDownFade': animate }"
+      (animationend)="animate = false"
+    >
+      <router-outlet (activate)="triggerAnimation()" />
+    </div>
+  </div>
+</main>

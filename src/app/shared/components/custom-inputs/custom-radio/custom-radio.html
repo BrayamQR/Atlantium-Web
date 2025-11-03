@@ -1,0 +1,31 @@
+<div
+  class="relative w-full group inline-flex items-center justify-center"
+  [ngClass]="[Class || '']"
+>
+  <div class="relative flex cursor-pointer rounded-full">
+    <input
+      [id]="name + value"
+      [name]="name"
+      type="radio"
+      [value]="value"
+      [checked]="checked"
+      [disabled]="disabled"
+      (change)="onRadioChange($event)"
+      class="before:content[''] peer relative h-5 w-5 cursor-pointer appearance-none rounded-full border border-gray-500 dark:border-gray-400 transition-all ease-linear duration-300 before:absolute before:top-2/4 before:left-2/4 before:block before:h-12 before:w-12 before:-translate-y-2/4 before:-translate-x-2/4 before:rounded-full before:border-gray-600 dark:before:border-gray-400 before:opacity-0 before:transition-opacity checked:border-blue-500 checked:bg-blue-500 checked:before:bg-blue-500 hover:before:opacity-10"
+    />
+    <span
+      class="pointer-events-none absolute top-1/2 left-1/2 h-4 w-4 -translate-x-1/2 -translate-y-1/2 rounded-full bg-white opacity-0 transition-opacity peer-checked:opacity-100"
+    ></span>
+    <span
+      class="pointer-events-none absolute top-1/2 left-1/2 h-3 w-3 -translate-x-1/2 -translate-y-1/2 rounded-full bg-blue-500 opacity-0 transition-opacity peer-checked:opacity-100"
+    ></span>
+  </div>
+  @if(label){
+  <label
+    [for]="name + value"
+    class="text-sm text-gray-500 dark:text-gray-400 ml-2 cursor-pointer select-none"
+  >
+    {{ label }}
+  </label>
+  }
+</div>

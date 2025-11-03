@@ -1,0 +1,28 @@
+<div class="lg:flex block items-center lg:justify-between justify-center mr-6 ml-6 mt-6">
+  @if(showCountItems){
+  <div
+    class="text-sm text-neutral-700 whitespace-nowrap text-center lg:mb-0 mb-4 h-[100%] mt-[-15px] dark:text-neutral-400"
+  >
+    N° Reg.
+    <b>
+      @if(filteredData.length == 0) { 0 } @else {
+      {{ inicioRegistro }} - @if(finRegistro < filteredData.length) {
+      {{ finRegistro }}
+      } @else {
+      {{ filteredData.length }}
+      }}</b
+    >
+    de
+    <b> {{ filteredData.length }} </b>
+  </div>
+  }
+
+  <div class="pagination items-center justify-center flex whitespace-nowrap">
+    <pagination-controls
+      class="my-pagination flex flex-wrap"
+      (pageChange)="onPageChange($event)"
+      previousLabel="Anterior"
+      nextLabel="Siguiente"
+    />
+  </div>
+</div>

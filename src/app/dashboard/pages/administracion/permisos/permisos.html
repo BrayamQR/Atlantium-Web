@@ -1,0 +1,126 @@
+<div class="w-full mb-10 lg:flex-row flex flex-col gap-x-5 items-center justify-start gap-5">
+  <div class="flex flex-col gap-1">
+    <h3 class="text-lg font-semibold text-start">Gestión de Permisos por Perfíl</h3>
+    <p class="text-neutral-500 flex items-center text-sm">
+      Selecciona un perfil y configura sus permisos específicos
+    </p>
+  </div>
+</div>
+<div class="grid lg:grid-cols-5 grid-cols-1 gap-5 w-full">
+  <div class="flex flex-col col-span-2 gap-2">
+    <h4 class="text-neutral-500 flex items-center text-md">Perfiles</h4>
+    <app-custom-text-field
+      label="Buscar Perfil..."
+      name="searchtext"
+      Icon="bi bi-search"
+      [ActionClear]="true"
+      Class="mb-2"
+      (TextValue)="onFilterTextChange($event)"
+    />
+    <div
+      class="flex flex-col gap-5 lg:max-h-115 overflow-y-auto scrollbar-thin scrollbar-track-neutral-100 dark:scrollbar-track-neutral-800 scrollbar-thumb-neutral-400"
+    >
+      @for (item of (lstPerfiles | perfil: FilterText).filteredData ; track $index) {
+      <button
+        (click)="selectTab(item.idPerfil)"
+        [ngClass]="{
+          'border-green-700 bg-green-100 ': selectedTab === item.idPerfil,
+          'border-neutral-300 dark:border-neutral-700 hover:border-blue-300':
+            selectedTab !== item.idPerfil
+        }"
+        class="p-5 border-2 rounded-lg duration-300 cursor-pointer flex flex-col gap-2 text-start"
+        animate.enter="zoom-in-fade"
+      >
+        <div class="flex gap-2 items-center">
+          <i
+            class="text-lg"
+            [ngClass]="{
+              'bi bi-shield-fill text-green-700': selectedTab === item.idPerfil,
+              'bi bi-shield text-neutral-500 dark:text-white': selectedTab !== item.idPerfil
+            }"
+          ></i>
+          <h3
+            class="font-bold"
+            [ngClass]="{
+              'text-green-700': selectedTab === item.idPerfil,
+              'text-neutral-800 dark:text-white': selectedTab !== item.idPerfil
+            }"
+          >
+            {{ item.nomPerfil }}
+          </h3>
+        </div>
+        <span class="text-neutral-500 flex items-center text-sm"
+          >{{ getPermisosCount(item.idPerfil) }} permisos activos</span
+        >
+      </button>
+      }@if((lstPerfiles | perfil: FilterText).count == 0){
+      <div
+        class="w-full border border-neutral-700 hover:border-blue-300 rounded-lg p-5 duration-300 cursor-pointer mb-4"
+      >
+        <p class="text-center font-bold dark:text-neutral-400">No se encontraros datos</p>
+      </div>
+      }
+    </div>
+  </div>
+  @if(perfil){
+  <div class="lg:col-span-3 col-span-1 flex flex-col gap-4" #permisosSection>
+    <div>
+      <h4 class="text-md font-semibold text-start">Permisos del {{ perfil.nomPerfil }}</h4>
+      <span class="text-neutral-500 flex items-center text-sm"
+        >Activa o desactiva los permisos para este perfil</span
+      >
+    </div>
+    <div class="grid lg:grid-cols-2 grid-cols-1 gap-5 w-full">
+      @for (item of lstMenus; track $index) {
+      <div
+        class="px-5 py-8 border rounded-lg duration-300 cursor-pointer flex gap-2 text-start items-center justify-between"
+        animate.enter="zoom-in-fade"
+        [ngClass]="{
+          'border-blue-500 bg-blue-50 dark:bg-blue-900/20': isMenuChecked(item.idMenu),
+          'border-neutral-300 dark:border-neutral-700 hover:border-blue-300': !isMenuChecked(
+            item.idMenu
+          )
+        }"
+        (click)="onMenuToggle(item.idMenu, !isMenuChecked(item.idMenu))"
+      >
+        <div class="flex gap-2 items-center">
+          <i
+            class="w-7 h-7 leading-7 text-center rounded-md"
+            [ngClass]="{
+              'bg-blue-500 text-white bi bi-lock-fill': isMenuChecked(item.idMenu),
+              ' bg-neutral-300 text-neutral-700 dark:bg-neutral-800 dark:text-neutral-500 bi bi-lock':
+                !isMenuChecked(item.idMenu)
+            }"
+          ></i>
+          <label [for]="'item-' + item.idMenu" class="cursor-pointer font-semibold text-sm"
+            >Acceso a {{ item.tituloMenu }}</label
+          >
+        </div>
+        <div class="flex items-center">
+          <app-custom-checkbox
+            [name]="'item-' + item.idMenu"
+            [checked]="isMenuChecked(item.idMenu)"
+            (ValueChange)="onMenuToggle(item.idMenu, $event)"
+          />
+        </div>
+      </div>
+      }
+    </div>
+    <div class="flex items-center justify-end w-full mt-5 gap-5">
+      <app-button Label="Restablecer Valores" [bgDefault]="true" [hoverDefault]="true" />
+      <app-button
+        Label="Guardar Cambios"
+        Icon="bi bi-check-circle"
+        bgColor="bg-blue-700"
+        hoverColor="hover:bg-blue-600"
+        btnClass="text-white"
+        (Action)="grabarPermisos()"
+      />
+    </div>
+  </div>
+  }@else{
+  <div class="lg:col-span-3 col-span-1 flex items-center justify-center text-neutral-500 py-10">
+    No se encontró información sobre los permisos
+  </div>
+  }
+</div>
