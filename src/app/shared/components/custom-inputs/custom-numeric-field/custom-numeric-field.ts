@@ -43,7 +43,7 @@ export class CustomNumericField implements ControlValueAccessor {
   onChange = (value: string) => {};
   onTouched = () => {};
   writeValue(value: string): void {
-    this.value = value ? value.trim() : '';
+    this.value = value ? value : '';
     this.TextValue.emit(this.value);
   }
 

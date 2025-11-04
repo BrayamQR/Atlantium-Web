@@ -1,4 +1,11 @@
-import { ChangeDetectorRef, Component, inject } from '@angular/core';
+import {
+  ChangeDetectorRef,
+  Component,
+  ElementRef,
+  HostListener,
+  inject,
+  ViewChild,
+} from '@angular/core';
 import { CustomTextField } from '../../shared/components/custom-inputs/custom-text-field/custom-text-field';
 import { FormBuilder, FormGroup, ReactiveFormsModule, Validators } from '@angular/forms';
 import { ActivatedRoute, Router, RouterModule } from '@angular/router';
@@ -25,6 +32,9 @@ export default class VerifyCode {
   userIdentifier: string = '';
   action: string = '';
   loading: boolean = false;
+  supportModalOpen = false;
+
+  @ViewChild('btnSupport') btnSupport!: ElementRef;
 
   private createForm(): FormGroup {
     return this.fb.group({
@@ -91,5 +101,38 @@ export default class VerifyCode {
           },
         });
     }
+  }
+
+  @HostListener('document:click', ['$event'])
+  handleClickOutSide(event: Event) {
+    const btnSupport = this.btnSupport?.nativeElement;
+    if (!this.supportModalOpen) return;
+    if (btnSupport && btnSupport.contains(event.target as Node)) return;
+    this.supportModalOpen = !this.supportModalOpen;
+  }
+
+  sendVerificationCode() {
+    if (!this.userIdentifier) return;
+    this.loading = true;
+    this.usuarioService
+      .sendVerificationCode(this.userIdentifier)
+      .pipe(
+        finalize(() => {
+          this.loading = false;
+          this.cdr.detectChanges();
+        })
+      )
+      .subscribe({
+        next: () => {
+          this.alertService.success('¡Éxito!', 'Se envió el código de verificación a su correo');
+        },
+        error: (err) => {
+          console.error('Error al enviar codigo:', err);
+          this.alertService.error(
+            'Error',
+            err.error?.message || 'Codigo de verificación no enviado'
+          );
+        },
+      });
   }
 }

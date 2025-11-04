@@ -49,6 +49,9 @@ export class TramiteService {
   registerPago(pago: PagoNuevo): Observable<Pago> {
     return this.http.post<Pago>(`${environment.apiUrl}/pay/`, pago);
   }
+  updatePago(id: number, pago: PagoNuevo): Observable<Pago> {
+    return this.http.put<Pago>(`${environment.apiUrl}/pay/${id}`, pago);
+  }
 
   registrarSolicitud(formData: FormData): Observable<any> {
     return this.http.post<any>(`${environment.apiUrl}/request/`, formData);

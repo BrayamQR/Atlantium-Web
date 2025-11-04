@@ -15,6 +15,7 @@ import { CustomTextareaField } from '../../../../shared/components/custom-inputs
 import { DatePipe } from '@angular/common';
 import { Menu } from '../../../../core/interfaces/menu';
 import { PerfilPipe } from '../../../../shared/pipes/perfil-pipe';
+import { finalize } from 'rxjs';
 
 @Component({
   selector: 'app-perfiles',
@@ -57,7 +58,7 @@ export class Perfiles {
   inicioRegistro: number = 1;
   CurrentPage: number = 1;
   FilterText: string = '';
-
+  loading: boolean = false;
   form: FormGroup = this.createForm();
 
   private createForm(): FormGroup {
@@ -206,35 +207,51 @@ export class Perfiles {
       };
 
       const id = this.form.value.id;
-
+      this.loading = true;
       if (id) {
-        this.perfilService.update(id, data).subscribe({
-          next: (res) => {
-            this.closeModal();
-            this.listar();
-            this.alertService.success('¡Éxito!', 'Perfíl actualizado correctamente');
-          },
-          error: (err) => {
-            this.alertService.error(
-              'Error',
-              err.error?.message || 'No se pudo actualizar el perfíl'
-            );
-          },
-        });
+        this.perfilService
+          .update(id, data)
+          .pipe(
+            finalize(() => {
+              this.loading = false;
+              this.cdr.detectChanges();
+            })
+          )
+          .subscribe({
+            next: (res) => {
+              this.closeModal();
+              this.listar();
+              this.alertService.success('¡Éxito!', 'Perfíl actualizado correctamente');
+            },
+            error: (err) => {
+              this.alertService.error(
+                'Error',
+                err.error?.message || 'No se pudo actualizar el perfíl'
+              );
+            },
+          });
       } else {
-        this.perfilService.register(data).subscribe({
-          next: (res) => {
-            this.closeModal();
-            this.listar();
-            this.alertService.success('¡Existo!', 'Perfíl registrado exitosamente');
-          },
-          error: (err) => {
-            this.alertService.error(
-              'Error',
-              err.error?.message || 'No se pudo registrar el perfíl'
-            );
-          },
-        });
+        this.perfilService
+          .register(data)
+          .pipe(
+            finalize(() => {
+              this.loading = false;
+              this.cdr.detectChanges();
+            })
+          )
+          .subscribe({
+            next: (res) => {
+              this.closeModal();
+              this.listar();
+              this.alertService.success('¡Existo!', 'Perfíl registrado exitosamente');
+            },
+            error: (err) => {
+              this.alertService.error(
+                'Error',
+                err.error?.message || 'No se pudo registrar el perfíl'
+              );
+            },
+          });
       }
     } else {
       this.ValidForm();

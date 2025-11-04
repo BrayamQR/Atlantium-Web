@@ -11,3 +11,61 @@
     </div>
   </div>
 </main>
+
+<div class="fixed w-full flex flex-col items-end">
+  <!-- Botón flotante -->
+  <button
+    (click)="supportModalOpen = !supportModalOpen"
+    class="bg-blue-600 hover:bg-blue-700 text-white rounded-full w-12 h-12 shadow-lg flex items-center justify-center z-20 right-5 bottom-5 fixed"
+    title="Soporte Técnico"
+    #btnSupport
+  >
+    <i class="bi bi-question-circle text-2xl"></i>
+  </button>
+
+  <!-- Modal -->
+  @if(supportModalOpen){
+  <div class="w-full">
+    <div
+      class="bg-white dark:bg-neutral-800 shadow-lg p-4 rounded-xl transition-all duration-300 transform origin-bottom-right animate-popover fixed sm:w-full z-50 right-5 bottom-20 w-[90%] max-w-100 shadow-gray-400/70 dark:shadow-gray-900"
+    >
+      <!-- Botón X -->
+      <button (click)="supportModalOpen = false" class="absolute top-3 right-3 dark:text-white">
+        <i class="bi bi-x text-xl"></i>
+      </button>
+
+      <h3 class="font-bold text-lg mb-2 dark:text-white">Soporte Técnico</h3>
+      <div class="flex flex-col gap-5">
+        <p class="text-sm dark:text-neutral-400">¿Necesitas ayuda? Contáctanos a través de:</p>
+        <div class="flex flex-col gap-3">
+          <div class="flex gap-4 items-center">
+            <i class="bi bi-envelope text-lg dark:text-red-400 text-red-800"></i>
+            <span class="dark:text-white">soporte@atlantium.com</span>
+          </div>
+          <div class="flex gap-4 items-center">
+            <i class="bi bi-whatsapp text-lg dark:text-green-500 text-green-800"></i>
+            <span class="dark:text-white">+51918474850</span>
+          </div>
+          <div class="flex gap-4 items-center">
+            <i class="bi bi-telephone-fill text-lg dark:text-blue-400 text-blue-800"></i>
+            <span class="dark:text-white">064258752</span>
+          </div>
+          <app-button
+            Label="Chat en vivo"
+            bgColor="bg-blue-800"
+            hoverColor="bg-blue-700"
+            btnClass="text-white"
+            Icon="bi bi-chat-dots"
+            (Action)="goToChatConUsuario(1)"
+          />
+        </div>
+        <p class="text-sm dark:text-neutral-400 text-justify">
+          Si tiene inconvenientes en alguno de los procesos del sistema contactese con el
+          administrador, tenga en cuenta que cualquier intento de span sera ignorado.
+        </p>
+      </div>
+    </div>
+  </div>
+
+  }
+</div>

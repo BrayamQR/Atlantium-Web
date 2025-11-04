@@ -1,4 +1,11 @@
-import { ChangeDetectorRef, Component, inject, ViewChild } from '@angular/core';
+import {
+  ChangeDetectorRef,
+  Component,
+  ElementRef,
+  HostListener,
+  inject,
+  ViewChild,
+} from '@angular/core';
 import { CustomTextField } from '../../shared/components/custom-inputs/custom-text-field/custom-text-field';
 import { FormBuilder, FormGroup, ReactiveFormsModule, Validators } from '@angular/forms';
 import { Router, RouterModule } from '@angular/router';
@@ -6,6 +13,7 @@ import { Button } from '../../shared/components/custom-buttons/button/button';
 import { AlertService } from '../../core/services/genericservices/alert.service';
 import { UsuarioService } from '../../core/services/httpservices/usuario.service';
 import { finalize } from 'rxjs';
+import { PatternsUtil } from '../../core/utils/patterns.util';
 
 @Component({
   selector: 'app-recover-password',
@@ -22,12 +30,15 @@ export default class RecoverPassword {
 
   form: FormGroup = this.createForm();
   loading: boolean = false;
+  patternsUtil = PatternsUtil;
+  supportModalOpen = false;
 
   @ViewChild('TextFieldEmail') TextFieldEmail!: CustomTextField;
+  @ViewChild('btnSupport') btnSupport!: ElementRef;
 
   private createForm(): FormGroup {
     return this.fb.group({
-      email: ['', [Validators.required]],
+      email: ['', [Validators.required, Validators.email]],
     });
   }
 
@@ -66,5 +77,13 @@ export default class RecoverPassword {
           this.alertService.error('Error', err.error?.message || 'No se pudo enviar el código');
         },
       });
+  }
+
+  @HostListener('document:click', ['$event'])
+  handleClickOutSide(event: Event) {
+    const btnSupport = this.btnSupport?.nativeElement;
+    if (!this.supportModalOpen) return;
+    if (btnSupport && btnSupport.contains(event.target as Node)) return;
+    this.supportModalOpen = !this.supportModalOpen;
   }
 }

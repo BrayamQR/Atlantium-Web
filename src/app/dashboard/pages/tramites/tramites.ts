@@ -32,6 +32,7 @@ import { CustomRadio } from '../../../shared/components/custom-inputs/custom-rad
 import { TramitePipe } from '../../../shared/pipes/tramite-pipe';
 import { VariablesService } from '../../../core/services/httpservices/variables.service';
 import { Router } from '@angular/router';
+import { finalize } from 'rxjs';
 
 @Component({
   selector: 'app-tramites',
@@ -78,6 +79,7 @@ export default class Tramites {
   form: FormGroup = this.createForm();
   formPago: FormGroup = this.createFormPago();
   formSolicitud: FormGroup = this.createFormSolicitud();
+  loading: boolean = false;
 
   private createForm(): FormGroup {
     return this.fb.group({
@@ -92,7 +94,7 @@ export default class Tramites {
     return this.fb.group({
       id: [''],
       montoPago: ['', [Validators.required]],
-      descPago: ['', [Validators.required, Validators.minLength(20)]],
+      descPago: ['', [Validators.minLength(20)]],
     });
   }
 
@@ -215,7 +217,16 @@ export default class Tramites {
         this.tramite = tramite;
         this.cdr.detectChanges();
       });
-      this.InitFormPago();
+      if (tramite.pago) {
+        this.formPago.patchValue({
+          id: tramite.pago.idPago,
+          montoPago: tramite.pago.montoPago,
+          descPago: tramite.pago.descPago,
+        });
+        this.ValidFormPago();
+      } else {
+        this.InitFormPago();
+      }
       if (this.DialogModalAsignarPago) {
         this.DialogModalAsignarPago.openModal();
       }
@@ -344,8 +355,8 @@ export default class Tramites {
   }
 
   ValidFormPago() {
-    this.NumericFieldMontoPago.validate();
-    this.TextAreaJustificacionPago.validate();
+    this.NumericFieldMontoPago?.validate();
+    this.TextAreaJustificacionPago?.validate();
   }
   ValidFormSolicitud() {
     this.TextFieldAsuntoSolicitud?.validate();
@@ -403,20 +414,31 @@ export default class Tramites {
       if (this.comentarios.length > 0) {
         formData.append('comentarios', JSON.stringify(this.comentarios.map((c) => c.texto)));
       }
-
       const archivos: File[] = this.form.value.archivos || [];
       archivos.forEach((file) => formData.append('archivos', file));
 
-      this.tramiteService.register(formData).subscribe({
-        next: (res) => {
-          this.closeModal();
-          this.listar();
-          this.alertService.success('¡Existo!', 'Trámite registrado exitosamente');
-        },
-        error: (err) => {
-          this.alertService.error('Error', err.error?.message || 'No se pudo registrar el usuario');
-        },
-      });
+      this.loading = true;
+      this.tramiteService
+        .register(formData)
+        .pipe(
+          finalize(() => {
+            this.loading = false;
+            this.cdr.detectChanges();
+          })
+        )
+        .subscribe({
+          next: (res) => {
+            this.closeModal();
+            this.listar();
+            this.alertService.success('¡Existo!', 'Trámite registrado exitosamente');
+          },
+          error: (err) => {
+            this.alertService.error(
+              'Error',
+              err.error?.message || 'No se pudo registrar el usuario'
+            );
+          },
+        });
     } else {
       this.ValidForm();
       console.log('Formulario invalido');
@@ -426,22 +448,61 @@ export default class Tramites {
   onSubmitPago() {
     const idUsuario = this.usuarioService.getIdUsuario();
     if (this.formPago.valid) {
+      const id = this.formPago.value.id;
+
       const data = {
         idTramite: this.tramite!.idTramite,
         idUsuario: idUsuario!,
-        montoPago: this.formPago.value.montoPago.trim(),
-        descPago: this.formPago.value.descPago.trim(),
+        montoPago: this.formPago.value.montoPago,
+        descPago: this.formPago.value.descPago.trim() ?? '',
       };
-      this.tramiteService.registerPago(data).subscribe({
-        next: (res) => {
-          this.closeModalPago();
-          this.alertService.success('¡Éxito!', 'Pago asignado correctamente');
-          this.cdr.detectChanges();
-        },
-        error: (err) => {
-          this.alertService.error('Error', err.error?.message || 'No se pudo asignar el pago');
-        },
-      });
+
+      this.loading = true;
+
+      if (id) {
+        this.tramiteService
+          .updatePago(id, data)
+          .pipe(
+            finalize(() => {
+              this.loading = false;
+              this.cdr.detectChanges();
+            })
+          )
+          .subscribe({
+            next: (res) => {
+              this.closeModalPago();
+              this.alertService.success('¡Éxito!', 'Pago modificado correctamente');
+              this.cdr.detectChanges();
+            },
+            error: (err) => {
+              console.error('Error completo backend:', err);
+              this.alertService.error(
+                'Error',
+                err.error?.message || 'No se pudo modificar el pago'
+              );
+            },
+          });
+      } else {
+        this.tramiteService
+          .registerPago(data)
+          .pipe(
+            finalize(() => {
+              this.loading = false;
+              this.cdr.detectChanges();
+            })
+          )
+          .subscribe({
+            next: (res) => {
+              this.closeModalPago();
+              this.alertService.success('¡Éxito!', 'Pago asignado correctamente');
+              this.cdr.detectChanges();
+            },
+            error: (err) => {
+              console.error('Error completo backend:', err);
+              this.alertService.error('Error', err.error?.message || 'No se pudo asignar el pago');
+            },
+          });
+      }
     } else {
       this.ValidFormPago();
       console.log('formulario pago invalido');
@@ -467,20 +528,27 @@ export default class Tramites {
 
       const archivos: File[] = this.formSolicitud.value.archivos || [];
       archivos.forEach((file) => formData.append('archivos', file));
-
-      this.tramiteService.registrarSolicitud(formData).subscribe({
-        next: (res) => {
-          this.closeModalAgregarSolicitud();
-          this.actualizarTramite(this.tramite!.idTramite);
-          this.alertService.success('¡Existo!', 'Solicitud registrada exitosamente');
-        },
-        error: (err) => {
-          this.alertService.error(
-            'Error',
-            err.error?.message || 'No se pudo registrar la solicitud'
-          );
-        },
-      });
+      this.loading = true;
+      this.tramiteService
+        .registrarSolicitud(formData)
+        .pipe(
+          finalize(() => {
+            this.cdr.detectChanges();
+          })
+        )
+        .subscribe({
+          next: (res) => {
+            this.closeModalAgregarSolicitud();
+            this.actualizarTramite(this.tramite!.idTramite);
+            this.alertService.success('¡Existo!', 'Solicitud registrada exitosamente');
+          },
+          error: (err) => {
+            this.alertService.error(
+              'Error',
+              err.error?.message || 'No se pudo registrar la solicitud'
+            );
+          },
+        });
     } else {
       this.ValidFormSolicitud();
       console.log('Formulario solicitud invalido');
@@ -605,24 +673,31 @@ export default class Tramites {
         } as EncargadoNuevo);
       }
     }
-
-    console.log(cambios);
+    this.loading = true;
     this.alertService
       .confirm('¿Estás seguro?', 'Se asignaran los profesionales.')
       .then((result) => {
         if (!result) return;
-        this.tramiteService.insertEncargado(cambios).subscribe({
-          next: (res) => {
-            this.alertService.success('¡Éxito!', 'Profesionales asignados correctamente.');
-            this.closeModalAsignar();
-          },
-          error: (err) => {
-            this.alertService.error(
-              '¡Error!',
-              err.error?.message || 'No se pudieron asignar los profesionales.'
-            );
-          },
-        });
+        this.tramiteService
+          .insertEncargado(cambios)
+          .pipe(
+            finalize(() => {
+              this.loading = false;
+              this.cdr.detectChanges();
+            })
+          )
+          .subscribe({
+            next: (res) => {
+              this.alertService.success('¡Éxito!', 'Asignaciones modificadas exitosamente.');
+              this.closeModalAsignar();
+            },
+            error: (err) => {
+              this.alertService.error(
+                '¡Error!',
+                err.error?.message || 'No se pudieron asignar los profesionales.'
+              );
+            },
+          });
       });
   }
   agregarComentario() {
@@ -667,20 +742,27 @@ export default class Tramites {
       idTramite: id,
       idUsuario: idUsuario,
     };
-
-    this.tramiteService.insertComentario(nuevoComentario).subscribe({
-      next: (next) => {
-        this.comentarioTextarea.reset();
-        this.actualizarTramite(id);
-      },
-      error: (err) => {
-        console.error(err);
-        this.alertService.error(
-          'Error',
-          err.error?.message || 'No se pudo registrar el comentario.'
-        );
-      },
-    });
+    this.loading = true;
+    this.tramiteService
+      .insertComentario(nuevoComentario)
+      .pipe(
+        finalize(() => {
+          this.cdr.detectChanges();
+        })
+      )
+      .subscribe({
+        next: (next) => {
+          this.comentarioTextarea.reset();
+          this.actualizarTramite(id);
+        },
+        error: (err) => {
+          console.error(err);
+          this.alertService.error(
+            'Error',
+            err.error?.message || 'No se pudo registrar el comentario.'
+          );
+        },
+      });
   }
 
   registrarObservacion(id: number) {
@@ -702,21 +784,28 @@ export default class Tramites {
       idUsuario: idUsuario,
       idEstado: this.resolverObs ? 2 : 1,
     };
-
-    this.tramiteService.insertObservacion(nuevaObs).subscribe({
-      next: (next) => {
-        this.observacionTextarea.reset();
-        this.CheckBoxResolveObs.reset();
-        this.actualizarTramite(id);
-      },
-      error: (err) => {
-        console.error(err);
-        this.alertService.error(
-          'Error',
-          err.error?.message || 'No se pudo registrar la observacion.'
-        );
-      },
-    });
+    this.loading = true;
+    this.tramiteService
+      .insertObservacion(nuevaObs)
+      .pipe(
+        finalize(() => {
+          this.cdr.detectChanges();
+        })
+      )
+      .subscribe({
+        next: (next) => {
+          this.observacionTextarea.reset();
+          this.CheckBoxResolveObs.reset();
+          this.actualizarTramite(id);
+        },
+        error: (err) => {
+          console.error(err);
+          this.alertService.error(
+            'Error',
+            err.error?.message || 'No se pudo registrar la observacion.'
+          );
+        },
+      });
   }
 
   onCleanFilters() {
@@ -725,12 +814,20 @@ export default class Tramites {
   }
 
   actualizarTramite(id: number) {
-    this.tramiteService.get(id).subscribe({
-      next: (data) => {
-        this.tramite = data;
-        this.cdr.detectChanges();
-      },
-    });
+    this.tramiteService
+      .get(id)
+      .pipe(
+        finalize(() => {
+          this.loading = false;
+          this.cdr.detectChanges();
+        })
+      )
+      .subscribe({
+        next: (data) => {
+          this.tramite = data;
+          this.cdr.detectChanges();
+        },
+      });
   }
 
   getIconoEtapa(itemId: number): string {
@@ -778,16 +875,26 @@ export default class Tramites {
       idUsuario: idUsuario,
     };
 
-    this.tramiteService.update(this.tramite!.idTramite, data).subscribe({
-      next: (res) => {
-        this.closeModalEtapa();
-        this.listar();
-        this.alertService.success('¡Éxito!', 'Se cambió la etapa correctamente');
-      },
-      error: (err) => {
-        this.alertService.error('Error', err.error?.message || 'No se pudo cambiar la etapa');
-      },
-    });
+    this.loading = true;
+
+    this.tramiteService
+      .update(this.tramite!.idTramite, data)
+      .pipe(
+        finalize(() => {
+          this.loading = false;
+          this.cdr.detectChanges();
+        })
+      )
+      .subscribe({
+        next: (res) => {
+          this.closeModalEtapa();
+          this.listar();
+          this.alertService.success('¡Éxito!', 'Se cambió la etapa correctamente');
+        },
+        error: (err) => {
+          this.alertService.error('Error', err.error?.message || 'No se pudo cambiar la etapa');
+        },
+      });
   }
 
   async obtenerValorVariable(name: string): Promise<string | number | boolean | null> {

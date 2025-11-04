@@ -28,4 +28,8 @@ export class ArchivoService {
   delete(id: number) {
     return this.http.delete(`${this.apiUrl}/${id}`);
   }
+
+  createPortafolio(formData: FormData) {
+    return this.http.post(`${this.apiUrl}/profile`, formData);
+  }
 }

@@ -598,6 +598,11 @@ export default class Usuarios {
           this.TextFieldApePersona.validate();
         },
         error: (err) => {
+          this.alertService.info('¡Atención!', 'DNI no identificado');
+          this.TextFieldNomPersona.reset();
+          this.TextFieldApePersona.reset();
+          this.TextFieldDNIPersona.reset();
+
           console.error('Error al consultar DNI', err);
         },
       });
@@ -624,6 +629,10 @@ export default class Usuarios {
           this.TextFieldApeRepresentante.validate();
         },
         error: (err) => {
+          this.alertService.info('¡Atención!', 'DNI no identificado');
+          this.TextFieldNomRepresentante.reset();
+          this.TextFieldApeRepresentante.reset();
+          this.TextFieldDNIRepresentante.reset();
           console.error('Error al consultar DNI', err);
         },
       });
@@ -648,7 +657,10 @@ export default class Usuarios {
           this.TextFieldRazonSocialEmpresa.validate();
         },
         error: (err) => {
-          console.error('Error al consultar DNI', err);
+          this.alertService.info('¡Atención!', 'RUC no identificado');
+          this.TextFieldRazonSocialEmpresa.reset();
+          this.TextFieldRUCEmpresa.reset();
+          console.error('Error al consultar RUC', err);
         },
       });
   }

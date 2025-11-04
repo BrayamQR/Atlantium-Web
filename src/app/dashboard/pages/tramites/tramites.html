@@ -1,3 +1,17 @@
+@if(loading){
+<div class="fixed inset-0 bg-neutral-950/60 flex items-center justify-center z-50">
+  <div
+    class="bg-white dark:bg-neutral-900 px-10 py-8 rounded-2xl shadow-lg flex flex-col items-center"
+  >
+    <div
+      class="animate-spin rounded-full h-14 w-14 border-t-4 border-blue-600 border-solid mb-4"
+    ></div>
+    <p class="text-lg font-semibold text-neutral-700 dark:text-neutral-200">
+      Procesando registro...
+    </p>
+  </div>
+</div>
+}
 <div class="lg:flex block gap-5 lg:justify-between items-center text-center mb-5">
   <div class="text-start">
     <app-page-title Title="Tramites" Class="mb-3" />
@@ -127,13 +141,13 @@
         btnClass="border border-violet-800 hover:bg-violet-950 hover:text-white shadow-none"
         (Action)="openModalAsignar(item.idTramite)"
       />
+      @if(!item.pago || item.pago.estadoPago.idEstadoPago === 1){
       <app-button
         Label="Asignar pago"
         Icon="bi bi-coin"
         btnClass="border border-green-600 hover:bg-green-800 hover:text-white shadow-none"
         (Action)="openModalPago(item.idTramite)"
-      />
-      }
+      />} }
       <app-button
         Label="Historial"
         Icon="bi bi-clock"
@@ -146,14 +160,14 @@
         Icon="bi bi-clipboard2-data"
         btnClass="border border-amber-700 hover:bg-amber-950 hover:text-white shadow-none"
         (Action)="openModalEtapa(item.idTramite)"
-      />} @if(item.usuario.idUsuario == idUsuario){
+      />} @if(item.usuario.idUsuario == idUsuario && (!item.pago ||
+      item.pago.estadoPago.idEstadoPago === 1)){
       <app-button
         Label="Eliminar"
         Icon="bi bi-trash3"
         btnClass="border border-red-700 hover:bg-red-950 hover:text-white shadow-none"
         (Action)="onDelete(item.idTramite)"
-      />
-      }
+      />}
     </div>
   </div>
   } @if((lstTramites | tramite: FilterText : filtroCategoria).count ==0){
@@ -626,6 +640,8 @@
         </span>
       </div>
     </div>
+    } @else{
+    <span class="text-neutral-400">Monto a pagar no asignado</span>
     }
   </div>
   <div class="grid lg:grid-cols-2 gap-5 mb-3">
@@ -947,6 +963,7 @@
         </div>
       </div>
       <div>
+        <input type="hidden" name="id" formControlName="id" />
         <app-custom-numeric-field
           label="Monto"
           Icon="bi bi-currency-dollar"

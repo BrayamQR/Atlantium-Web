@@ -9,6 +9,7 @@ import { Button } from '../../../../shared/components/custom-buttons/button/butt
 import { AlertService } from '../../../../core/services/genericservices/alert.service';
 import { CustomTextField } from '../../../../shared/components/custom-inputs/custom-text-field/custom-text-field';
 import { PerfilPipe } from '../../../../shared/pipes/perfil-pipe';
+import { finalize } from 'rxjs';
 
 @Component({
   selector: 'app-permisos',
@@ -32,7 +33,7 @@ export class Permisos {
   perfil?: PerfilCompleto | null;
   menusChecked = new Set<number>();
   permisosCount: Record<number, number> = {};
-
+  loading: boolean = false;
   FilterText: string = '';
 
   ngOnInit() {
@@ -181,18 +182,27 @@ export class Permisos {
       .confirm('¿Estás seguro?', 'Se modificarán los permisos del perfíl.')
       .then((result) => {
         if (!result) return;
-        this.menuService.upsertPermissions(cambios).subscribe({
-          next: (res) => {
-            this.alertService.success('¡Éxito!', 'Permisos actualizados correctamente.');
-            this.listarMenusByPerfil(this.selectedTab!);
-          },
-          error: (err) => {
-            this.alertService.error(
-              '¡Error!',
-              err.error?.message || 'No se pudieron actualizar los permisos.'
-            );
-          },
-        });
+        this.loading = true;
+        this.menuService
+          .upsertPermissions(cambios)
+          .pipe(
+            finalize(() => {
+              this.loading = false;
+              this.cdr.detectChanges();
+            })
+          )
+          .subscribe({
+            next: (res) => {
+              this.alertService.success('¡Éxito!', 'Permisos actualizados correctamente.');
+              this.listarMenusByPerfil(this.selectedTab!);
+            },
+            error: (err) => {
+              this.alertService.error(
+                '¡Error!',
+                err.error?.message || 'No se pudieron actualizar los permisos.'
+              );
+            },
+          });
       });
   }
   private scrollToPermisos() {

@@ -57,6 +57,7 @@ export default class Pagos {
   pago?: TramiteByPago | null;
   comision: number = 0;
   lstTipoDocumento: SelectOptions[] = [];
+  loading: boolean = false;
 
   async ngOnInit() {
     this.lstEstados = await this.genericListService.getEstado();
@@ -139,7 +140,8 @@ export default class Pagos {
 
   async initMercadoPago() {
     if (!this.pago) return;
-
+    this.loading = true;
+    this.cdr.detectChanges();
     try {
       const body = {
         monto: this.pago.pago.montoPago + this.comision,
@@ -163,6 +165,9 @@ export default class Pagos {
     } catch (error) {
       this.alertService.error('Error', 'No se pudo iniciar el pago');
       console.error(error);
+    } finally {
+      this.loading = false;
+      this.cdr.detectChanges();
     }
   }
 }

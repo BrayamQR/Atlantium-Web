@@ -1,3 +1,18 @@
+@if(loading){
+<div class="fixed inset-0 bg-neutral-950/60 flex items-center justify-center z-50">
+  <div
+    class="bg-white dark:bg-neutral-900 px-10 py-8 rounded-2xl shadow-lg flex flex-col items-center"
+  >
+    <div
+      class="animate-spin rounded-full h-14 w-14 border-t-4 border-blue-600 border-solid mb-4"
+    ></div>
+    <p class="text-lg font-semibold text-neutral-700 dark:text-neutral-200">
+      Procesando registro...
+    </p>
+  </div>
+</div>
+}
+
 <div class="lg:flex block gap-5 justify-between items-center text-center mb-5">
   <div class="text-start"><app-page-title Title="Chat" Class="mb-3" /></div>
 </div>

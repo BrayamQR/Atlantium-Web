@@ -30,6 +30,8 @@ export class CustomTextField implements ControlValueAccessor {
   @Output() TextValue = new EventEmitter<string>();
   @Input() MinLength?: any = 0;
   @Input() MaxLength?: any;
+  @Input() readonlyInput: boolean = false;
+  @Input() disabledInput: boolean = false;
 
   value: string = '';
   showPassword: boolean = false;

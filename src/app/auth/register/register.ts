@@ -1,4 +1,11 @@
-import { ChangeDetectorRef, Component, inject, ViewChild } from '@angular/core';
+import {
+  ChangeDetectorRef,
+  Component,
+  ElementRef,
+  HostListener,
+  inject,
+  ViewChild,
+} from '@angular/core';
 import { CustomTextField } from '../../shared/components/custom-inputs/custom-text-field/custom-text-field';
 import { Button } from '../../shared/components/custom-buttons/button/button';
 import { ActivatedRoute, Router, RouterModule } from '@angular/router';
@@ -84,6 +91,9 @@ export default class Register {
 
   form: FormGroup = this.createForm();
   patternsUtil = PatternsUtil;
+  supportModalOpen = false;
+
+  @ViewChild('btnSupport') btnSupport!: ElementRef;
 
   // Datos de acceso
   @ViewChild('SelectTipoPersona') SelectTipoPersona!: CustomSelect;
@@ -135,6 +145,7 @@ export default class Register {
   docIdentidadIngresado: string = '';
   rucIngresado: string = '';
   loading: boolean = false;
+  disabledEmail: boolean = false;
 
   async ngOnInit() {
     this.InitForm();
@@ -155,6 +166,7 @@ export default class Register {
           if (this.usuario?.emailUsuario) {
             this.form.get('email')?.setValue(this.usuario.emailUsuario);
             this.TextFieldEmail.validate();
+            this.disabledEmail = true;
             this.cdr.detectChanges();
           }
         } catch (error) {
@@ -360,11 +372,12 @@ export default class Register {
             this.router.navigate(['/dashboard']);
           },
           error: (err) => {
-            console.error('Error al actualizar usuario:', err);
-            const mensajes = (err.error?.errors as { campo: string; mensaje: string }[])
-              ?.map((e) => `${e.campo}: ${e.mensaje}`)
-              ?.join('\n');
-            this.alertService.error('Error', mensajes || 'No se pudo actualizar el usuario');
+            this.loading = false;
+            console.error('Error al actualizar usuario:', err.error);
+            const mensaje =
+              err?.error?.message || err?.message || 'No se pudo registrar el usuario';
+
+            this.alertService.error('Error', mensaje);
           },
         });
     } else {
@@ -373,7 +386,6 @@ export default class Register {
         .crearUsuario(formData)
         .pipe(
           finalize(() => {
-            this.loading = false;
             this.cdr.detectChanges();
           })
         )
@@ -383,24 +395,41 @@ export default class Register {
 
             const emailUsuario = this.form.value.email;
 
-            this.usuarioService.verficationCode(emailUsuario).subscribe({
-              next: () => {
-                this.router.navigate(['/verify-code'], {
-                  queryParams: { userIdentifier: emailUsuario },
-                });
-              },
-              error: (err) => {
-                console.error('Error enviando código de verificación:', err);
-                this.alertService.error('Error', 'No se pudo enviar el código de verificación');
-              },
-            });
+            this.usuarioService
+              .verficationCode(emailUsuario)
+              .pipe(
+                finalize(() => {
+                  this.loading = false;
+                  this.cdr.detectChanges();
+                })
+              )
+              .subscribe({
+                next: () => {
+                  this.router.navigate(['/verify-code'], {
+                    queryParams: { userIdentifier: emailUsuario },
+                  });
+                },
+                error: (err) => {
+                  this.loading = false;
+                  console.log('🧩 Error completo del backend:', err);
+
+                  const mensaje =
+                    err?.error?.message ||
+                    err?.message ||
+                    'No se pudo generar el codigo de verificación';
+
+                  this.alertService.error('Error', mensaje);
+                },
+              });
           },
           error: (err) => {
+            this.loading = false;
             console.log('Errores de validación del backend:', err.error);
-            const mensajes = (err.error?.errors as { campo: string; mensaje: string }[])
-              .map((e) => `${e.campo}: ${e.mensaje}`)
-              .join('\n');
-            this.alertService.error('Error', mensajes || 'No se pudo registrar el usuario');
+
+            const mensaje =
+              err?.error?.message || err?.message || 'No se pudo registrar el usuario';
+
+            this.alertService.error('Error', mensaje);
           },
         });
     }
@@ -507,6 +536,14 @@ export default class Register {
           this.TextFieldApePersona.validate();
         },
         error: (err) => {
+          this.alertService.info(
+            '¡Atención!',
+            'DNI no identificado, contacte a soporte para solucionar el problema'
+          );
+          this.TextFieldNomPersona.reset();
+          this.TextFieldApePersona.reset();
+          this.TextFieldDNIPersona.reset();
+
           console.error('Error al consultar DNI', err);
         },
       });
@@ -533,6 +570,13 @@ export default class Register {
           this.TextFieldApeRepresentante.validate();
         },
         error: (err) => {
+          this.alertService.info(
+            '¡Atención!',
+            'DNI no identificado, contacte a soporte para solucionar el problema'
+          );
+          this.TextFieldNomRepresentante.reset();
+          this.TextFieldApeRepresentante.reset();
+          this.TextFieldDNIRepresentante.reset();
           console.error('Error al consultar DNI', err);
         },
       });
@@ -557,7 +601,13 @@ export default class Register {
           this.TextFieldRazonSocialEmpresa.validate();
         },
         error: (err) => {
-          console.error('Error al consultar DNI', err);
+          this.alertService.info(
+            '¡Atención!',
+            'RUC no identificado, contacte a soporte para solucionar el problema'
+          );
+          this.TextFieldRazonSocialEmpresa.reset();
+          this.TextFieldRUCEmpresa.reset();
+          console.error('Error al consultar RUC', err);
         },
       });
   }
@@ -568,5 +618,13 @@ export default class Register {
 
   onRUCValue(value: string) {
     this.rucIngresado = value;
+  }
+
+  @HostListener('document:click', ['$event'])
+  handleClickOutSide(event: Event) {
+    const btnSupport = this.btnSupport?.nativeElement;
+    if (!this.supportModalOpen) return;
+    if (btnSupport && btnSupport.contains(event.target as Node)) return;
+    this.supportModalOpen = !this.supportModalOpen;
   }
 }

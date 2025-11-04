@@ -25,6 +25,7 @@ import { ActivatedRoute } from '@angular/router';
 import { Button } from '../../../shared/components/custom-buttons/button/button';
 import { DialogModal } from '../../../shared/globalcomponents/dialog-modal/dialog-modal';
 import { VariablesService } from '../../../core/services/httpservices/variables.service';
+import { finalize } from 'rxjs';
 
 @Component({
   selector: 'app-chat',
@@ -74,6 +75,7 @@ export default class Chat {
   conversaciones: ChatCompleto[] = [];
   chatSeleccionado: ChatCompleto | null = null;
   lstUsuariosFiltrados: UsuarioCompleto[] = [];
+  loading: boolean = false;
 
   ngOnInit(): void {
     const idUsuarioRaw = this.usuarioService.getIdUsuario();
@@ -274,25 +276,33 @@ export default class Chat {
 
   seleccionarChat(id: number) {
     this.chatSeleccionado = null;
-
-    this.chatService.get(id).subscribe({
-      next: (chat: ChatCompleto) => {
-        this.chatSeleccionado = chat;
-        if (this.chatSeleccionado?.idChat) {
-          this.socketService.emit('join_chat', { idChat: this.chatSeleccionado.idChat });
-        }
-        if (this.idUsuario) {
-          this.marcarMensajesComoLeidos(this.chatSeleccionado.idChat);
-        }
-        if (this.esMovil) this.mostrarLista = false;
-        this.cdr.detectChanges();
-        setTimeout(() => this.scrollAlFinal(), 0);
-      },
-      error: (err) => {
-        this.alertService.error('Error', 'No se pudo obtener el chat');
-        console.error(err);
-      },
-    });
+    this.loading = true;
+    this.chatService
+      .get(id)
+      .pipe(
+        finalize(() => {
+          this.loading = false;
+          this.cdr.detectChanges();
+        })
+      )
+      .subscribe({
+        next: (chat: ChatCompleto) => {
+          this.chatSeleccionado = chat;
+          if (this.chatSeleccionado?.idChat) {
+            this.socketService.emit('join_chat', { idChat: this.chatSeleccionado.idChat });
+          }
+          if (this.idUsuario) {
+            this.marcarMensajesComoLeidos(this.chatSeleccionado.idChat);
+          }
+          if (this.esMovil) this.mostrarLista = false;
+          this.cdr.detectChanges();
+          setTimeout(() => this.scrollAlFinal(), 0);
+        },
+        error: (err) => {
+          this.alertService.error('Error', 'No se pudo obtener el chat');
+          console.error(err);
+        },
+      });
   }
 
   crearNuevoChatConUsuario(usuario: UsuarioCompleto) {
@@ -321,26 +331,34 @@ export default class Chat {
 
   abrirChatConUsuario(usuario: UsuarioCompleto) {
     if (!this.idUsuario) return;
-
-    this.chatService.getByParticipantes(this.idUsuario, usuario.idUsuario).subscribe({
-      next: (chat: ChatCompleto | null) => {
-        if (chat && chat.idChat && chat.idChat > 0) {
-          this.seleccionarChat(chat.idChat);
+    this.loading = true;
+    this.chatService
+      .getByParticipantes(this.idUsuario, usuario.idUsuario)
+      .pipe(
+        finalize(() => {
+          this.loading = false;
+          this.cdr.detectChanges();
+        })
+      )
+      .subscribe({
+        next: (chat: ChatCompleto | null) => {
+          if (chat && chat.idChat && chat.idChat > 0) {
+            this.seleccionarChat(chat.idChat);
+            this.TextFieldSearchChats?.reset();
+            this.showOptions = false;
+          } else {
+            this.crearNuevoChatConUsuario(usuario);
+            this.TextFieldSearchChats.reset();
+            this.showOptions = false;
+          }
+        },
+        error: (err) => {
+          console.error(err);
+          this.crearNuevoChatConUsuario(usuario);
           this.TextFieldSearchChats?.reset();
           this.showOptions = false;
-        } else {
-          this.crearNuevoChatConUsuario(usuario);
-          this.TextFieldSearchChats.reset();
-          this.showOptions = false;
-        }
-      },
-      error: (err) => {
-        console.error(err);
-        this.crearNuevoChatConUsuario(usuario);
-        this.TextFieldSearchChats?.reset();
-        this.showOptions = false;
-      },
-    });
+        },
+      });
   }
 
   volverALista() {

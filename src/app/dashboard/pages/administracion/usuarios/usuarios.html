@@ -120,13 +120,15 @@
           Icon="bi bi-arrow-counterclockwise"
           btnClass="border border-violet-700 hover:bg-violet-700 hover:text-white shadow-none"
           (Action)="onRestorePassword(item.idUsuario)"
-        />} @if(item.perfil?.idPerfil !== varCliente && item.idUsuario !== idUsuario){
+        />}
+        <!--@if(item.perfil?.idPerfil !== varCliente && item.idUsuario !== idUsuario){
+          
         <app-button
           Label="Eliminar"
           Icon="bi bi-trash3"
           btnClass="border border-red-900 hover:bg-red-900 hover:text-white shadow-none"
           (Action)="onDelete(item.idUsuario)"
-        />}
+        />}-->
       </div>
     </div>
 
@@ -240,6 +242,7 @@
                 bgColor="bg-blue-800"
                 hoverColor="hover:bg-blue-900"
                 Tooltip="Buscar"
+                btnClass="text-white"
                 [showTitle]="true"
                 (Action)="onBuscarDNI()"
               />
@@ -411,6 +414,7 @@
               bgColor="bg-blue-800"
               hoverColor="hover:bg-blue-900"
               Tooltip="Buscar"
+              btnClass="text-white"
               [showTitle]="true"
               (Action)="onBuscarRUC()"
             />
@@ -511,6 +515,7 @@
               bgColor="bg-blue-800"
               hoverColor="hover:bg-blue-900"
               Tooltip="Buscar"
+              btnClass="text-white"
               [showTitle]="true"
               (Action)="onBuscarDNIRepresentante()"
             />

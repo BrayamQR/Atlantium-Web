@@ -38,6 +38,18 @@ export class UsuarioService {
   crearUsuario(formData: FormData): Observable<any> {
     return this.http.post<any>(`${this.apiUrl}/`, formData);
   }
+  update(
+    id: number,
+    emailUsuario?: string,
+    passwordUsuario?: string,
+    passwordActual?: string
+  ): Observable<any> {
+    const body: any = {};
+    if (emailUsuario) body.emailUsuario = emailUsuario.trim();
+    if (passwordUsuario) body.passwordUsuario = passwordUsuario.trim();
+    if (passwordActual) body.passwordActual = passwordActual.trim();
+    return this.http.put<any>(`${this.apiUrl}/${id}`, body);
+  }
 
   actualizarUsuarioGoogle(id: number, formData: FormData): Observable<UsuarioCompleto> {
     return this.http.put<UsuarioCompleto>(`${this.apiUrl}/${id}/update-usergoogle`, formData);
@@ -122,5 +134,9 @@ export class UsuarioService {
 
   restorePassword(id: number): Observable<UsuarioCompleto> {
     return this.http.put<UsuarioCompleto>(`${this.apiUrl}/${id}/restore`, {});
+  }
+
+  sendVerificationCode(email: string): Observable<any> {
+    return this.http.post<any>(`${this.apiUrl}/verification-code`, { email });
   }
 }
